@@ -1,0 +1,155 @@
+{
+  "name": "ARIA - Cultural Story Engine",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cultural-story",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "033c086d-165b-428f-8dca-607d962dbdbc",
+      "name": "Webhook",
+      "webhookId": "9290c11b-40f8-44ee-9f2a-7a24def85f17"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_GROQ_API_KEY_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Tum ek cultural storyteller ho jo har umar ke logon ko festivals ke baare mein batate ho. '{{ $('Webhook').first().json.body.festival }}' ke baare mein ek complete cultural guide banao Hindi mein jisme ho: 1) 🌟 Festival ki kahani (2-3 sentences, engaging), 2) 📚 Historical importance (2-3 facts), 3) 🎯 Bacchon ke liye 3 fun activities, 4) 🍽️ 2 traditional recipes ke naam, 5) 💡 Ek interesting fun fact jo koi nahi jaanta, 6) 💌 Family ke liye ek special message. Har section clearly labeled ho. Emojis use karo! Max 200 words.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "4809a293-8a96-4ab5-af94-3e0f75da1817",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "tableId": "cultural_stories",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "festival_name",
+              "fieldValue": "={{ $('Webhook').first().json.body.festival }}"
+            },
+            {
+              "fieldId": "story",
+              "fieldValue": "={{ $('HTTP Request').first().json.choices[0].message.content }}"
+            },
+            {
+              "fieldId": "language",
+              "fieldValue": "hindi"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        464,
+        0
+      ],
+      "id": "d3309e4b-1b34-4472-981b-f80ce21f3cb1",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "wqPxZDI1ztyuU6gq",
+          "name": "SUPABASE DB"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "chinmayeeyawalkar.10@gmail.com",
+        "subject": "=📖 ARIA: {{ $('Webhook').first().json.body.festival }} Ki Complete Cultural Guide!",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0d0d14;color:#f0f0f8;border-radius:20px;overflow:hidden;\">    <div style=\"background:linear-gradient(135deg,#ff6b9d,#ffb347);padding:30px;text-align:center;\">     <h1 style=\"margin:0;font-size:48px;\">📖</h1>     <h2 style=\"margin:10px 0 0;color:#fff;font-size:24px;\">{{ $('Webhook').first().json.body.festival }}</h2>     <p style=\"margin:8px 0 0;color:rgba(255,255,255,0.9);\">Complete Cultural Guide by ARIA</p>   </div>    <div style=\"padding:24px;\">      <div style=\"background:#1a1a28;border-radius:12px;padding:20px;margin-bottom:16px;border-left:4px solid #ff6b9d;\">       <h3 style=\"color:#ff8fb0;margin:0 0 12px;font-size:14px;\">✨ ARIA Ki Cultural Story</h3>       <p style=\"color:#c0c0d8;line-height:1.8;margin:0;font-size:14px;white-space:pre-line;\">{{ $('HTTP Request').first().json.choices[0].message.content }}</p>     </div>      <div style=\"background:linear-gradient(135deg,rgba(255,107,157,0.1),rgba(255,179,71,0.1));border-radius:12px;padding:16px;text-align:center;border:1px solid rgba(255,107,157,0.2);\">       <p style=\"color:#ff8fb0;font-size:16px;margin:0;font-weight:bold;\">🎊 Apni Culture Ko Celebrate Karo! 🎊</p>     </div>      <div style=\"margin-top:16px;background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">       <p style=\"color:#9494b8;font-size:12px;margin:0;\">🤖 ARIA — Your Life's Second Brain</p>     </div>   </div>  </div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        704,
+        0
+      ],
+      "id": "88218d5a-6995-41ec-adb3-94de26613298",
+      "name": "Send a message",
+      "webhookId": "acc99ebe-2eb2-46d7-b29f-a45a4562ee29",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rt8D00mnK3Zvhm7y",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "97f33665-3c8b-4e49-929f-d46ba19110c9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f5711683970fad02dee589a0a84ef432f4bd6f4e245fd02046a318af37beb174"
+  },
+  "id": "UEjCniCoQU0a8ShA",
+  "tags": []
+}

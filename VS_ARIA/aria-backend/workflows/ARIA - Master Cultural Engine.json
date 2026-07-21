@@ -1,0 +1,716 @@
+{
+  "name": "ARIA - Master Cultural Engine",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 5
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "37cce08f-816c-42ad-b5c7-4bc4e47f4408",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "chinmayeeyawalkar.10@gmail.com",
+          "mode": "list",
+          "cachedResultName": "chinmayeeyawalkar.10@gmail.com"
+        },
+        "timeMin": "={{ $now.startOf('day') }}",
+        "timeMax": "={{ $now.endOf('day') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "c8f205df-5d31-40d0-8c96-01bc05c5464e",
+      "name": "Get many events",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "0T1zRa64YKNLuIz1",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const events = $input.all();\nconst today = new Date();\nconst results = [];\n\nfor (const event of events) {\n  const title = (event.json.summary || '').toLowerCase();\n  const description = (event.json.description || '').toLowerCase();\n  \n  // Event type detect karo\n  let eventType = 'normal';\n  \n  if (title.includes('festival') || title.includes('diwali') || \n      title.includes('holi') || title.includes('eid') || \n      title.includes('christmas') || title.includes('navratri') ||\n      title.includes('ganesh') || title.includes('durga') ||\n      title.includes('janmashtami') || title.includes('ramnavami') ||\n      title.includes('tyohaar') || title.includes('utsav')) {\n    eventType = 'festival';\n  } \n  else if (title.includes('vrat') || title.includes('fast') ||\n           title.includes('ekadashi') || title.includes('purnima') ||\n           title.includes('amavasya') || title.includes('upvas') ||\n           title.includes('navratri vrat') || title.includes('monday fast')) {\n    eventType = 'vrat';\n  }\n  else if (title.includes('exam') || title.includes('test') ||\n           title.includes('paper') || title.includes('quiz') ||\n           title.includes('assessment') || title.includes('pariksha')) {\n    eventType = 'exam';\n  }\n  else if (title.includes('birthday') || title.includes('bday') ||\n           title.includes('janmdin') || title.includes('anniversary') ||\n           title.includes('saalgirah')) {\n    eventType = 'birthday';\n  }\n  else if (title.includes('muhurt') || title.includes('gruhpravesh') ||\n           title.includes('vivah') || title.includes('marriage') ||\n           title.includes('namkaran') || title.includes('puja')) {\n    eventType = 'muhurt';\n  }\n\n  results.push({\n    json: {\n      eventType: eventType,\n      title: event.json.summary || 'Aaj Ka Din',\n      description: event.json.description || '',\n      date: event.json.start?.dateTime || event.json.start?.date || new Date().toISOString(),\n      today: new Date().toLocaleDateString('hi-IN', {\n        weekday: 'long',\n        year: 'numeric', \n        month: 'long',\n        day: 'numeric',\n        timeZone: 'Asia/Calcutta'\n      })\n    }\n  });\n}\n\n// Agar koi event nahi toh normal day\nif (results.length === 0) {\n  results.push({\n    json: {\n      eventType: 'normal',\n      title: 'Aaj Ka Din',\n      description: '',\n      date: new Date().toISOString(),\n      today: new Date().toLocaleDateString('hi-IN', {\n        weekday: 'long',\n        year: 'numeric',\n        month: 'long', \n        day: 'numeric',\n        timeZone: 'Asia/Calcutta'\n      })\n    }\n  });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "5f7f265c-959e-48d7-b0fd-434149962377",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.eventType }}",
+                    "rightValue": "festival",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "1c6a1b01-288c-44d5-b10f-ba2ce060eb9c"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Festival"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ac126681-ecdc-4550-97ad-c68af0ee9bce",
+                    "leftValue": "={{ $json.eventType }}",
+                    "rightValue": "vrat",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Vrat"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d4d57b1f-1b9d-412b-a0c5-777192e4dfbb",
+                    "leftValue": "={{ $json.eventType }}",
+                    "rightValue": "exam",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Exam"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "78cc0016-ba8b-409f-87ff-699511fc187c",
+                    "leftValue": "={{ $json.eventType }}",
+                    "rightValue": "birthday",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Birthday"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "fa79119c-87a1-4469-a971-54ad997758cc",
+                    "leftValue": "={{ $json.eventType }}",
+                    "rightValue": "muhurt",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Muhurt"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "b61c29f3-890b-49bf-82c6-2c19ffd3c806",
+                    "leftValue": "={{ $json.eventType }}",
+                    "rightValue": "normal ",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Normal Day"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        688,
+        -64
+      ],
+      "id": "215b6fda-8700-45a9-9a9a-e1f2bef08424",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_GROQ_API_KEY_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Aaj {{ $('Code').item.json.today }} ko '{{ $('Code').item.json.title }}' festival hai. Ek complete cultural guide banao Hindi mein jisme ho: 1) 🌟 Festival ki kahani (engaging), 2) 📚 Historical importance, 3) 🎯 Bacchon ke liye 3 fun activities, 4) 🍽️ 2 traditional recipes, 5) 💡 Ek fun fact, 6) 💌 Family message. Emojis use karo! Max 200 words.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1200,
+        -544
+      ],
+      "id": "6e0c511a-261f-41fb-aa67-262c2b373c22",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "sendTo": "chinmayeeyawalkar.10@gmail.com",
+        "subject": "=🎊 ARIA: Aaj {{ $('Code').item.json.title }} Hai — Celebrate Karo!",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0d0d14;color:#f0f0f8;border-radius:20px;overflow:hidden;\">   <div style=\"background:linear-gradient(135deg,#ff6b35,#ffb347);padding:30px;text-align:center;\">     <h1 style=\"margin:0;font-size:48px;\">🎊</h1>     <h2 style=\"margin:10px 0 0;color:#fff;font-size:24px;\">{{ $('Code').item.json.title }}</h2>     <p style=\"margin:8px 0 0;color:rgba(255,255,255,0.9);\">{{ $('Code').item.json.today }}</p>   </div>   <div style=\"padding:24px;\">     <div style=\"background:#1a1a28;border-radius:12px;padding:20px;border-left:4px solid #ff6b35;\">       <h3 style=\"color:#f7c59f;margin:0 0 12px;\">✨ ARIA Ki Cultural Story</h3>       <p style=\"color:#c0c0d8;line-height:1.8;margin:0;white-space:pre-line;\">{{ $('HTTP Request').item.json.choices[0].message.content }}</p>     </div>     <div style=\"margin-top:16px;background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">       <p style=\"color:#9494b8;font-size:12px;margin:0;\">🤖 ARIA — Your Life's Second Brain</p>     </div>   </div> </div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1408,
+        -544
+      ],
+      "id": "fb136d65-9f57-41c4-945b-f9dfad6f16e2",
+      "name": "Send a message",
+      "webhookId": "09868765-2806-488e-a750-87963577f223",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rt8D00mnK3Zvhm7y",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_GROQ_API_KEY_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Aaj {{ $('Code').item.json.today }} ko '{{ $('Code').item.json.title }}' vrat hai. Complete vrat guide banao Hindi mein jisme ho: 1) 🙏 Vrat ka mahatva, 2) 📿 Vrat katha (short), 3) 🍽️ Fasting food list (kya khaye, kya na khaye), 4) ⏰ Paran timing, 5) 🌸 Puja vidhi (steps), 6) 💫 Vrat ka phal. Caring aur spiritual tone. Emojis use karo! Max 200 words.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1184,
+        -256
+      ],
+      "id": "7185ced2-9c59-428c-b8bd-79c143885000",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "sendTo": "chinmayeeyawalkar.10@gmail.com",
+        "subject": "=🙏 ARIA: Aaj {{ $('Code').item.json.title }} Hai — Vrat Guide!",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0d0d14;color:#f0f0f8;border-radius:20px;overflow:hidden;\">\n  <div style=\"background:linear-gradient(135deg,#ff9a3c,#ff6b35);padding:30px;text-align:center;\">\n    <h1 style=\"margin:0;font-size:48px;\">🙏</h1>\n    <h2 style=\"margin:10px 0 0;color:#fff;font-size:24px;\">{{ $('Code').item.json.title }}</h2>\n    <p style=\"margin:8px 0 0;color:rgba(255,255,255,0.9);\">{{ $('Code').item.json.today }}</p>\n  </div>\n  <div style=\"padding:24px;\">\n    <div style=\"background:#1a1a28;border-radius:12px;padding:20px;border-left:4px solid #ff9a3c;\">\n      <h3 style=\"color:#ffb347;margin:0 0 12px;\">✨ Vrat Guide</h3>\n      <p style=\"color:#c0c0d8;line-height:1.8;margin:0;white-space:pre-line;\">{{ $('HTTP Request1').item.json.choices[0].message.content }}</p>\n    </div>\n    <div style=\"margin-top:16px;background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">\n      <p style=\"color:#9494b8;font-size:12px;margin:0;\">🤖 ARIA — Your Life's Second Brain 🙏</p>\n    </div>\n  </div>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1392,
+        -256
+      ],
+      "id": "f1fd3630-6567-4706-acf3-f17d84adcc10",
+      "name": "Send a message1",
+      "webhookId": "09868765-2806-488e-a750-87963577f223",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rt8D00mnK3Zvhm7y",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_GROQ_API_KEY_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Aaj {{ $('Code').item.json.today }} ko student ka '{{ $('Code').item.json.title }}' hai. Ek super motivational message likho Hindi mein jo: 1) 💪 Confidence boost kare, 2) 📝 3 last minute exam tips de, 3) 🧘 Stress kam karne ka tarika bataye, 4) 🌟 Powerful closing line ho. Energetic aur caring tone! Max 150 words. Emojis use karo!\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1184,
+        -16
+      ],
+      "id": "bda65aeb-e8de-4a37-acdd-b8d0f44007e2",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "sendTo": "chinmayeeyawalkar.10@gmail.com",
+        "subject": "=📚 ARIA: Aaj {{ $('Code').item.json.title }} Hai — Tu Kar Sakti Hai!",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0d0d14;color:#f0f0f8;border-radius:20px;overflow:hidden;\">\n  <div style=\"background:linear-gradient(135deg,#7c6fff,#ff6b9d);padding:30px;text-align:center;\">\n    <h1 style=\"margin:0;font-size:48px;\">📚</h1>\n    <h2 style=\"margin:10px 0 0;color:#fff;font-size:24px;\">{{ $('Code').item.json.title }}</h2>\n    <p style=\"margin:8px 0 0;color:rgba(255,255,255,0.9);\">{{ $('Code').item.json.today }}</p>\n  </div>\n  <div style=\"padding:24px;\">\n    <div style=\"background:#1a1a28;border-radius:12px;padding:20px;border-left:4px solid #7c6fff;\">\n      <h3 style=\"color:#a08fff;margin:0 0 12px;\">💪 ARIA Ka Motivational Message</h3>\n      <p style=\"color:#c0c0d8;line-height:1.8;margin:0;white-space:pre-line;\">{{ $('HTTP Request2').item.json.choices[0].message.content }}</p>\n    </div>\n    <div style=\"margin-top:16px;background:linear-gradient(135deg,rgba(124,111,255,0.1),rgba(255,107,157,0.1));border-radius:12px;padding:16px;text-align:center;border:1px solid rgba(124,111,255,0.2);\">\n      <p style=\"color:#a08fff;font-size:18px;margin:0;font-weight:bold;\">🌟 You've Got This! 🌟</p>\n    </div>\n    <div style=\"margin-top:16px;background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">\n      <p style=\"color:#9494b8;font-size:12px;margin:0;\">🤖 ARIA — Your Life's Second Brain</p>\n    </div>\n  </div>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1392,
+        -16
+      ],
+      "id": "73973bcd-5c61-45f5-acf3-882344033324",
+      "name": "Send a message2",
+      "webhookId": "09868765-2806-488e-a750-87963577f223",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rt8D00mnK3Zvhm7y",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_GROQ_API_KEY_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Aaj {{ $('Code').item.json.today }} ko '{{ $('Code').item.json.title }}' hai! Ek amazing birthday celebration message banao Hindi mein jo: 1) 🎂 Warm birthday wishes de, 2) 🎁 3 special gift ideas suggest kare, 3) 🎉 Celebration ideas de, 4) 💝 Emotional aur loving closing message ho. Super warm aur celebratory tone! Max 150 words. Bahut saare emojis use karo! 🎊🎈🎁\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1168,
+        224
+      ],
+      "id": "15974813-6c0d-4c5a-b747-457faa30b550",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "sendTo": "chinmayeeyawalkar.10@gmail.com",
+        "subject": "=🎂 ARIA: {{ $('Code').item.json.title }} — Celebrate Karo!",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0d0d14;color:#f0f0f8;border-radius:20px;overflow:hidden;\">\n  <div style=\"background:linear-gradient(135deg,#ff6b9d,#ffb347);padding:30px;text-align:center;\">\n    <h1 style=\"margin:0;font-size:48px;\">🎂</h1>\n    <h2 style=\"margin:10px 0 0;color:#fff;font-size:24px;\">{{ $('Code').item.json.title }}</h2>\n    <p style=\"margin:8px 0 0;color:rgba(255,255,255,0.9);\">{{ $('Code').item.json.today }}</p>\n  </div>\n  <div style=\"padding:24px;\">\n    <div style=\"background:#1a1a28;border-radius:12px;padding:20px;border-left:4px solid #ff6b9d;\">\n      <h3 style=\"color:#ff8fb0;margin:0 0 12px;\">🎉 ARIA Ki Taraf Se</h3>\n      <p style=\"color:#c0c0d8;line-height:1.8;margin:0;white-space:pre-line;\">{{ $('HTTP Request3').item.json.choices[0].message.content }}</p>\n    </div>\n    <div style=\"margin-top:16px;background:linear-gradient(135deg,rgba(255,107,157,0.1),rgba(255,179,71,0.1));border-radius:12px;padding:16px;text-align:center;border:1px solid rgba(255,107,157,0.2);\">\n      <p style=\"color:#ff8fb0;font-size:18px;margin:0;font-weight:bold;\">🎊 Happy Birthday! 🎊</p>\n    </div>\n    <div style=\"margin-top:16px;background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">\n      <p style=\"color:#9494b8;font-size:12px;margin:0;\">🤖 ARIA — Your Life's Second Brain</p>\n    </div>\n  </div>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1376,
+        224
+      ],
+      "id": "83731729-ec2c-44d0-9600-77a6f34ddb26",
+      "name": "Send a message3",
+      "webhookId": "09868765-2806-488e-a750-87963577f223",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rt8D00mnK3Zvhm7y",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_GROQ_API_KEY_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Aaj {{ $('Code').item.json.today }} ko '{{ $('Code').item.json.title }}' ka shubh muhurt hai. Complete muhurt guide banao Hindi mein jisme ho: 1) ⭐ Shubh timing (exact time), 2) 🚫 Avoid karne wala time (Rahukaal), 3) 🙏 Puja samagri list, 4) 📿 Mantra jo padhna chahiye, 5) 💡 Vastu tips, 6) 🌸 Shubh rang aur flowers. Spiritual aur helpful tone. Emojis use karo! Max 200 words.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1184,
+        496
+      ],
+      "id": "b3f26222-75a6-442b-8b63-c34c79d16503",
+      "name": "HTTP Request4"
+    },
+    {
+      "parameters": {
+        "sendTo": "chinmayeeyawalkar.10@gmail.com",
+        "subject": "=⭐ ARIA: {{ $('Code').item.json.title }} Ka Shubh Muhurt Guide!",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0d0d14;color:#f0f0f8;border-radius:20px;overflow:hidden;\">\n  <div style=\"background:linear-gradient(135deg,#f7c59f,#ff6b35);padding:30px;text-align:center;\">\n    <h1 style=\"margin:0;font-size:48px;\">⭐</h1>\n    <h2 style=\"margin:10px 0 0;color:#fff;font-size:24px;\">{{ $('Code').item.json.title }}</h2>\n    <p style=\"margin:8px 0 0;color:rgba(255,255,255,0.9);\">{{ $('Code').item.json.today }}</p>\n  </div>\n  <div style=\"padding:24px;\">\n    <div style=\"background:#1a1a28;border-radius:12px;padding:20px;border-left:4px solid #f7c59f;\">\n      <h3 style=\"color:#f7c59f;margin:0 0 12px;\">🙏 Shubh Muhurt Guide</h3>\n      <p style=\"color:#c0c0d8;line-height:1.8;margin:0;white-space:pre-line;\">{{ $('HTTP Request4').item.json.choices[0].message.content }}</p>\n    </div>\n    <div style=\"margin-top:16px;background:linear-gradient(135deg,rgba(247,197,159,0.1),rgba(255,107,53,0.1));border-radius:12px;padding:16px;text-align:center;border:1px solid rgba(247,197,159,0.2);\">\n      <p style=\"color:#f7c59f;font-size:18px;margin:0;font-weight:bold;\">🌸 Shubh Ho! 🌸</p>\n    </div>\n    <div style=\"margin-top:16px;background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">\n      <p style=\"color:#9494b8;font-size:12px;margin:0;\">🤖 ARIA — Your Life's Second Brain</p>\n    </div>\n  </div>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1392,
+        496
+      ],
+      "id": "923fd0d3-6fc8-431a-ac11-9a9afbad5dce",
+      "name": "Send a message4",
+      "webhookId": "09868765-2806-488e-a750-87963577f223",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rt8D00mnK3Zvhm7y",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_GROQ_API_KEY_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Aaj ki date hai {{ $('Code').item.json.today }}. Tum ek expert Hindu Panchang calculator ho. Aaj ka complete Panchang banao aur ONLY valid JSON return karo — no extra text, no markdown. Format: {\\\"tithi\\\": \\\"...\\\", \\\"nakshatra\\\": \\\"...\\\", \\\"yoga\\\": \\\"...\\\", \\\"karana\\\": \\\"...\\\", \\\"vara\\\": \\\"...\\\", \\\"rahukaal\\\": \\\"...\\\", \\\"shubh_muhurt\\\": \\\"...\\\", \\\"festival\\\": \\\"koi nahi\\\", \\\"vrat\\\": \\\"koi nahi\\\", \\\"aaj_ka_mantra\\\": \\\"...\\\", \\\"special_note\\\": \\\"...\\\"}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1152,
+        784
+      ],
+      "id": "912d6ccf-b4f8-4b06-ac6f-5577703c19e1",
+      "name": "HTTP Request5"
+    },
+    {
+      "parameters": {
+        "sendTo": "chinmayeeyawalkar.10@gmail.com",
+        "subject": "=🌅 ARIA Panchang: {{ $json.vara }}, {{ $json.date }} Ka Shubh Din!",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0d0d14;color:#f0f0f8;border-radius:20px;overflow:hidden;\">\n  <div style=\"background:linear-gradient(135deg,#ff6b35,#f7c59f);padding:30px;text-align:center;\">\n    <h1 style=\"margin:0;font-size:48px;\">🌅</h1>\n    <h2 style=\"margin:10px 0 0;color:#fff;font-size:22px;\">Aaj Ka Panchang</h2>\n    <p style=\"margin:8px 0 0;color:rgba(255,255,255,0.9);\">{{ $json.vara }} · {{ $json.date }}</p>\n  </div>\n  <div style=\"padding:24px;\">\n    <div style=\"display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;\">\n      <div style=\"background:#1a1a28;border-radius:12px;padding:16px;\">\n        <div style=\"font-size:20px;\">🌙</div>\n        <div style=\"font-size:11px;color:#9494b8;\">Tithi</div>\n        <div style=\"font-size:15px;font-weight:bold;margin-top:4px;\">{{ $json.tithi }}</div>\n      </div>\n      <div style=\"background:#1a1a28;border-radius:12px;padding:16px;\">\n        <div style=\"font-size:20px;\">⭐</div>\n        <div style=\"font-size:11px;color:#9494b8;\">Nakshatra</div>\n        <div style=\"font-size:15px;font-weight:bold;margin-top:4px;\">{{ $json.nakshatra }}</div>\n      </div>\n      <div style=\"background:#1a1a28;border-radius:12px;padding:16px;\">\n        <div style=\"font-size:20px;\">🕐</div>\n        <div style=\"font-size:11px;color:#9494b8;\">Rahukaal</div>\n        <div style=\"font-size:15px;font-weight:bold;margin-top:4px;\">{{ $json.rahukaal }}</div>\n      </div>\n      <div style=\"background:#1a1a28;border-radius:12px;padding:16px;\">\n        <div style=\"font-size:20px;\">✨</div>\n        <div style=\"font-size:11px;color:#9494b8;\">Shubh Muhurt</div>\n        <div style=\"font-size:15px;font-weight:bold;margin-top:4px;\">{{ $json.shubh_muhurt }}</div>\n      </div>\n    </div>\n    <div style=\"background:linear-gradient(135deg,rgba(255,107,53,0.15),rgba(247,197,159,0.1));border-radius:12px;padding:20px;margin-bottom:16px;border:1px solid rgba(255,107,53,0.3);text-align:center;\">\n      <div style=\"font-size:14px;color:#f7c59f;margin-bottom:8px;font-weight:bold;\">🙏 Aaj Ka Mantra</div>\n      <div style=\"font-size:15px;color:#f0f0f8;line-height:1.7;font-style:italic;\">{{ $json.aaj_ka_mantra }}</div>\n    </div>\n    <div style=\"background:#1a1a28;border-radius:12px;padding:16px;margin-bottom:16px;border-left:4px solid #ff6b35;\">\n      <div style=\"font-size:12px;color:#9494b8;margin-bottom:8px;\">💡 Vishesh Jaankari</div>\n      <div style=\"font-size:14px;color:#c0c0d8;line-height:1.7;\">{{ $json.special_note }}</div>\n    </div>\n    <div style=\"background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">\n      <p style=\"color:#9494b8;font-size:12px;margin:0;\">🤖 ARIA — Your Life's Second Brain | Jai Shri Ram 🙏</p>\n    </div>\n  </div>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        784
+      ],
+      "id": "5d546b15-d6d4-481b-ac86-ed4789b6b752",
+      "name": "Send a message5",
+      "webhookId": "09868765-2806-488e-a750-87963577f223",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rt8D00mnK3Zvhm7y",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.item.json.choices[0].message.content;\nconst cleaned = response.replace(/```json|```/g, '').trim();\nconst parsed = JSON.parse(cleaned);\n\nreturn [{\n  json: {\n    date: new Date().toLocaleDateString('en-IN', {timeZone: 'Asia/Calcutta'}),\n    tithi: parsed.tithi || 'N/A',\n    nakshatra: parsed.nakshatra || 'N/A',\n    yoga: parsed.yoga || 'N/A',\n    karana: parsed.karana || 'N/A',\n    vara: parsed.vara || 'N/A',\n    rahukaal: parsed.rahukaal || 'N/A',\n    shubh_muhurt: parsed.shubh_muhurt || 'N/A',\n    aaj_ka_mantra: parsed.aaj_ka_mantra || 'N/A',\n    special_note: parsed.special_note || 'N/A'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        784
+      ],
+      "id": "cf0bb0c1-e51b-4493-8d0e-8e30c7172bc3",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Send a message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "Send a message4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request5": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "e497f854-53e4-41b3-ac9d-99ea8b020c9a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f5711683970fad02dee589a0a84ef432f4bd6f4e245fd02046a318af37beb174"
+  },
+  "id": "23aKHmbKwsY65Puo",
+  "tags": []
+}

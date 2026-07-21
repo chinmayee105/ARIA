@@ -1,0 +1,127 @@
+{
+  "name": "ARIA - Voice Command Handler",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "aria-voice",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "89049e4d-67ca-408f-9916-71454be6b4ec",
+      "name": "Webhook",
+      "webhookId": "939980b7-c559-4a41-8b6b-bbae4a7c34dd"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_GROQ_API_KEY_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Tum ARIA ho — ek intelligent Indian voice assistant. User ne bola: '{{ $('Webhook').first().json.body.command }}'. User ki language: '{{ $('Webhook').first().json.body.language || 'hindi' }}'. Aaj ki date: {{ $now.toFormat('dd MMMM yyyy') }}. Tumhara kaam hai: 1) Command samjho — kya pooch raha hai (panchang/meeting/festival/reminder/achievement/general), 2) Short, friendly aur conversational response do jo BOLNE ke liye suitable ho — likhne ke liye nahi! 3) Max 3-4 sentences — voice mein lamba nahi lagna chahiye. 4) Hindi mein bolo — warm aur caring tone. ONLY response text return karo — koi JSON nahi, koi explanation nahi.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        256,
+        0
+      ],
+      "id": "ba209047-c697-4b26-b193-c00ba57e953d",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.item.json.choices[0].message.content;\nconst command = $('Webhook').first().json.body.command;\nconst language = $('Webhook').first().json.body.language || 'hindi';\n\n// Detect command type\nlet commandType = 'general';\nconst cmd = command.toLowerCase();\n\nif (cmd.includes('panchang') || cmd.includes('tithi') || \n    cmd.includes('nakshatra') || cmd.includes('aaj kaisa')) {\n  commandType = 'panchang';\n} else if (cmd.includes('meeting') || cmd.includes('event') || \n           cmd.includes('schedule') || cmd.includes('calendar')) {\n  commandType = 'calendar';\n} else if (cmd.includes('festival') || cmd.includes('tyohaar') || \n           cmd.includes('kab hai')) {\n  commandType = 'festival';\n} else if (cmd.includes('reminder') || cmd.includes('remind') || \n           cmd.includes('yaad')) {\n  commandType = 'reminder';\n} else if (cmd.includes('achievement') || cmd.includes('complete') || \n           cmd.includes('kiya')) {\n  commandType = 'achievement';\n} else if (cmd.includes('mood') || cmd.includes('feel') || \n           cmd.includes('thaka') || cmd.includes('stressed')) {\n  commandType = 'mood';\n}\n\nreturn [{\n  json: {\n    response: response,\n    command: command,\n    commandType: commandType,\n    language: language,\n    timestamp: new Date().toLocaleString('hi-IN', {timeZone: 'Asia/Calcutta'})\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        528,
+        0
+      ],
+      "id": "0cee6ada-dc92-41aa-92ad-3f39df64c103",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"response\": \"Aaj ka din bahut sundar hai, 28 April 2026 ko aapke saath baat karke khushi ho rahi hai. Aaj kuch vishesh nahin hai, lekin aapke din ko achha banane ke liye main yahaan hoon. Aapki kaunsi madad kar sakta hoon?\",\n  \"commandType\": \"panchang\",\n  \"language\": \"hindi\",\n  \"timestamp\": \"28/4/2026, 10:38:40 am\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        816,
+        0
+      ],
+      "id": "f353851b-64da-40c5-b9fd-980e7fa13bfb",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "cd939cce-1687-4959-9a00-d6744bc2b327",
+  "meta": {
+    "instanceId": "f5711683970fad02dee589a0a84ef432f4bd6f4e245fd02046a318af37beb174"
+  },
+  "id": "4wI1DeMsfmdG4nK5",
+  "tags": []
+}

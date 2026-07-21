@@ -1,0 +1,528 @@
+{
+  "name": "ARIA - Recipe & Story Engine",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "recipe-story",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9fb44b22-8a71-48dd-af72-9df2d73785c5",
+      "name": "Webhook",
+      "webhookId": "8ef1d4a2-e91c-4498-98d2-ff11e2ba5fd9"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.requestType }}",
+                    "rightValue": "recipe",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "35d5a82a-1660-43fb-833c-ac533c64d962"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Recipe"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "b6dd44fb-c741-43aa-8fc4-19119372b3a0",
+                    "leftValue": "={{ $json.requestType }}",
+                    "rightValue": "story",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Story"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "1eff1349-bb6c-45a7-b5d5-3e3b8be79bb2",
+                    "leftValue": "={{ $json.requestType }}",
+                    "rightValue": "both",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Both"
+            }
+          ]
+        },
+        "options": {
+          "allMatchingOutputs": true
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        -16
+      ],
+      "id": "b72c9d56-b51b-4a75-9e89-8b437dfbcc72",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_GROQ_API_KEY_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Tum ek expert Indian chef ho. '{{ $('Code node').item.json.festival }}' festival ke liye 3 traditional recipes suggest karo '{{ $('Code node').item.json.language }}' mein. Har recipe ke liye ONLY valid JSON return karo — no extra text, no markdown. Format: [{\\\"recipe_name\\\": \\\"...\\\", \\\"ingredients\\\": \\\"...\\\", \\\"steps\\\": \\\"...\\\", \\\"cooking_time\\\": \\\"...\\\", \\\"difficulty\\\": \\\"Easy/Medium/Hard\\\", \\\"youtube_search_query\\\": \\\"recipe name in Hindi YouTube\\\"}]\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        672,
+        -272
+      ],
+      "id": "3fad3f2e-a40e-4f61-ad1b-72c5917226c5",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "tableId": "recipes",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "festival_name",
+              "fieldValue": "={{ $json.festival_name }}"
+            },
+            {
+              "fieldId": "recipe_name",
+              "fieldValue": "={{ $json.recipe_name }}"
+            },
+            {
+              "fieldId": "ingredients",
+              "fieldValue": "={{ $json.ingredients }}"
+            },
+            {
+              "fieldId": "steps",
+              "fieldValue": "={{ $json.steps }}"
+            },
+            {
+              "fieldId": "cooking_time",
+              "fieldValue": "={{ $json.cooking_time }}"
+            },
+            {
+              "fieldId": "difficulty",
+              "fieldValue": "={{ $json.difficulty }}"
+            },
+            {
+              "fieldId": "youtube_search_query",
+              "fieldValue": "={{ $json.youtube_search_query }}"
+            },
+            {
+              "fieldId": "youtube_url",
+              "fieldValue": "={{ $json.youtube_url }}"
+            },
+            {
+              "fieldId": "language",
+              "fieldValue": "={{ $json.language }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1088,
+        -272
+      ],
+      "id": "ce5e7748-0e73-45a0-abe6-3811a737a438",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "wqPxZDI1ztyuU6gq",
+          "name": "SUPABASE DB"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"success\",\n  \"type\": \"recipe\",\n  \"festival\": \"{{ $('Code').item.json.festival_name }}\",\n  \"recipe_name\": \"{{ $('Code').item.json.recipe_name }}\",\n  \"ingredients\": \"{{ $('Code').item.json.ingredients }}\",\n  \"steps\": \"{{ $('Code').item.json.steps }}\",\n  \"cooking_time\": \"{{ $('Code').item.json.cooking_time }}\",\n  \"difficulty\": \"{{ $('Code').item.json.difficulty }}\",\n  \"youtube_url\": \"{{ $('Code').item.json.youtube_url }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1296,
+        -272
+      ],
+      "id": "4813b787-b96a-45b8-9214-ef717d2b4542",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_GROQ_API_KEY_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"You are an expert storyteller. Write a detailed English story about '{{ $('Code node').item.json.festival }}' that is engaging and educational. The story must be: 1) Written ONLY in English language, 2) Detailed and descriptive — minimum 8-10 sentences, 3) Include historical facts and cultural significance, 4) Have a beginning, middle and end, 5) Be suitable for all ages. Do NOT write in Hindi or any other language. Return ONLY the story text, no titles or labels.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "a56b5d69-2dd1-4333-8d5c-e88fc5795b56",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "tableId": "animated_stories",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "occasion",
+              "fieldValue": "={{ $('Code node').item.json.festival }}"
+            },
+            {
+              "fieldId": "age_group",
+              "fieldValue": "={{ $('Code node').item.json.ageGroup }}"
+            },
+            {
+              "fieldId": "story_text",
+              "fieldValue": "={{ $('HTTP Request1').item.json.choices[0].message.content }}"
+            },
+            {
+              "fieldId": "animation_type",
+              "fieldValue": "={{ $('Code node').item.json.animationType }}"
+            },
+            {
+              "fieldId": "voice_text",
+              "fieldValue": "={{ $('HTTP Request1').item.json.choices[0].message.content }}"
+            },
+            {
+              "fieldId": "language",
+              "fieldValue": "={{ $('Code node').item.json.language }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ],
+      "id": "b01c8944-d077-4115-9c99-d3b281827734",
+      "name": "Create a row1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "wqPxZDI1ztyuU6gq",
+          "name": "SUPABASE DB"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"success\",\n  \"type\": \"story\",\n  \"festival\": \"{{ $('Code').item.json.festival }}\",\n  \"story\": \"{{ $('HTTP Request1').item.json.choices[0].message.content }}\",\n  \"animation_type\": \"{{ $('Code').item.json.animationType }}\",\n  \"age_group\": \"{{ $('Code').item.json.ageGroup }}\",\n  \"language\": \"{{ $('Code').item.json.language }}\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1088,
+        0
+      ],
+      "id": "65b2641f-d827-4a29-abe9-5a3aa0e92b5b",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_GROQ_API_KEY_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"You are an expert storyteller. Write a detailed English story about '{{ $('Code node').item.json.festival }}' that is engaging and educational. The story must be: 1) Written ONLY in English language, 2) Detailed and descriptive — minimum 8-10 sentences, 3) Include historical facts and cultural significance, 4) Have a beginning, middle and end, 5) Be suitable for all ages. Do NOT write in Hindi or any other language. Return ONLY the story text, no titles or labels.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        672,
+        304
+      ],
+      "id": "117fa673-ce92-419b-9bb2-7884909a6ac8",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1088,
+        304
+      ],
+      "id": "22229757-9b2d-4a2f-84e7-cdb51ef43e05",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.item.json.choices[0].message.content;\n\n// Clean response\nconst cleaned = response.replace(/```json|```/g, '').trim();\n\n// Try JSON parse — agar fail ho toh story as text treat karo\nlet story = '';\nlet processedRecipes = [];\n\ntry {\n  const parsed = JSON.parse(cleaned);\n  story = parsed.story || cleaned;\n  \n  const festival = $('Code node').item.json.festival;\n  const language = $('Code node').item.json.language;\n  const youtubeBaseUrl = $('Code').item.json.youtubeBaseUrl || 'https://www.youtube.com/results?search_query=';\n  \n  processedRecipes = (parsed.recipes || []).map(recipe => ({\n    festival_name: festival,\n    recipe_name: recipe.recipe_name,\n    ingredients: recipe.ingredients,\n    steps: recipe.steps,\n    cooking_time: recipe.cooking_time,\n    difficulty: recipe.difficulty,\n    youtube_search_query: recipe.youtube_search_query,\n    youtube_url: youtubeBaseUrl + encodeURIComponent(recipe.youtube_search_query || ''),\n    language: language\n  }));\n  \n} catch(e) {\n  // Not JSON — pure story text hai\n  story = cleaned;\n}\n\nconst festival = $('Code node').item.json.festival;\nconst language = $('Code node').item.json.language;\nconst ageGroup = $('Code node').item.json.ageGroup;\nconst animationType = $('Code node').item.json.animationType;\n\nreturn [{\n  json: {\n    story: story,\n    recipes: processedRecipes,\n    festival: festival,\n    language: language,\n    ageGroup: ageGroup,\n    animationType: animationType,\n    firstRecipe: processedRecipes[0] || {}\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        304
+      ],
+      "id": "fd3dd78b-b24d-4eda-8875-576eac0ce9f3",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body;\n\n// Request type detect karo\nlet requestType = body.type || 'recipe';\n\n// Festival/Occasion details\nconst festival = body.festival || '';\nconst language = body.language || 'hindi';\nconst ageGroup = body.age_group || 'all';\nconst userId = body.user_id || 'user_001';\n\n// Age group ke hisaab se story style\nlet storyStyle = '';\nif (ageGroup === 'child') {\n  storyStyle = 'Bahut simple, fun aur cartoon jaisi kahani — 5-10 saal ke bacchon ke liye';\n} else if (ageGroup === 'elderly') {\n  storyStyle = 'Traditional, spiritual aur detailed — buzurgon ke liye';\n} else {\n  storyStyle = 'Interesting, informative aur engaging — adults ke liye';\n}\n\n// Animation type decide karo\nlet animationType = 'celebration';\nconst fest = festival.toLowerCase();\nif (fest.includes('diwali')) animationType = 'diya';\nelse if (fest.includes('holi')) animationType = 'colors';\nelse if (fest.includes('ganesh')) animationType = 'ganesh';\nelse if (fest.includes('christmas')) animationType = 'snow';\nelse if (fest.includes('eid')) animationType = 'moon';\nelse if (fest.includes('navratri')) animationType = 'dance';\nelse if (fest.includes('birthday')) animationType = 'cake';\nelse if (fest.includes('exam')) animationType = 'study';\n\nreturn [{\n  json: {\n    requestType,\n    festival,\n    language,\n    ageGroup,\n    storyStyle,\n    animationType,\n    userId,\n    youtubeBaseUrl: 'https://www.youtube.com/results?search_query='\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "1ff67077-de02-4297-82ab-196b96e131e4",
+      "name": "Code node"
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.item.json.choices[0].message.content;\nconst cleaned = response.replace(/```json|```/g, '').trim();\nconst recipes = JSON.parse(cleaned);\n\nconst festival = $('Code node').item.json.festival;\nconst language = $('Code node').item.json.language;\nconst youtubeBaseUrl = $('Code node').item.json.youtubeBaseUrl;\n\n// Har recipe ke liye YouTube URL banao\nconst processedRecipes = recipes.map(recipe => ({\n  festival_name: festival,\n  recipe_name: recipe.recipe_name,\n  ingredients: recipe.ingredients,\n  steps: recipe.steps,\n  cooking_time: recipe.cooking_time,\n  difficulty: recipe.difficulty,\n  youtube_search_query: recipe.youtube_search_query,\n  youtube_url: youtubeBaseUrl + encodeURIComponent(recipe.youtube_search_query),\n  language: language\n}));\n\nreturn processedRecipes.map(r => ({ json: r }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -272
+      ],
+      "id": "99c420a9-92a2-49d9-8b2a-2a68718ba8aa",
+      "name": "Code"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Create a row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code node": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "20c7ecd6-5933-4d76-8ff4-870fc8d90940",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f5711683970fad02dee589a0a84ef432f4bd6f4e245fd02046a318af37beb174"
+  },
+  "id": "MnyfvyQm1Tj0AxRc",
+  "tags": []
+}

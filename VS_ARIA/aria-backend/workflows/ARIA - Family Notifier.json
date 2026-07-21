@@ -1,0 +1,108 @@
+{
+  "name": "ARIA - Family Notifier",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "family-notify",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e41bfcf6-dd0f-4ce5-9fd6-8d53903ff204",
+      "name": "Webhook",
+      "webhookId": "0da99535-b7ec-4764-87a6-724a0f07833d"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_GROQ_API_KEY_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Tum ek family coordinator ho. {{ $('Webhook').first().json.body.sender_name }} ne family ko ye important message bheja hai: '{{ $('Webhook').first().json.body.message }}'. Event type: '{{ $('Webhook').first().json.body.event_type }}'. Ek warm, caring aur clear family notification message banao Hindi mein jo: 1) Sender ka naam mention kare, 2) Message clearly convey kare, 3) Family members ko appropriate action lene ke liye kahe. Max 100 words. Emojis use karo! 👨‍👩‍👧\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        288,
+        0
+      ],
+      "id": "d5f7bb22-d048-4d80-87c0-fc3806c924cb",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "sendTo": "chinmayeeyawalkar.10@gmail.com",
+        "subject": "=👨‍👩‍👧 ARIA Family Alert: {{ $('Webhook').first().json.body.sender_name }} Ka Message!",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0d0d14;color:#f0f0f8;border-radius:20px;overflow:hidden;\">\n\n  <div style=\"background:linear-gradient(135deg,#ffb347,#00e5c8);padding:30px;text-align:center;\">\n    <h1 style=\"margin:0;font-size:48px;\">👨‍👩‍👧</h1>\n    <h2 style=\"margin:10px 0 0;color:#fff;font-size:22px;\">Family Notification</h2>\n    <p style=\"margin:8px 0 0;color:rgba(255,255,255,0.9);\">{{ $('Webhook').first().json.body.sender_name }} ki taraf se</p>\n  </div>\n\n  <div style=\"padding:24px;\">\n\n    <div style=\"background:#1a1a28;border-radius:12px;padding:20px;margin-bottom:16px;border-left:4px solid #ffb347;\">\n      <h3 style=\"color:#ffc97a;margin:0 0 12px;font-size:14px;\">📢 Original Message</h3>\n      <p style=\"color:#c0c0d8;line-height:1.7;margin:0;font-size:14px;\">{{ $('Webhook').first().json.body.message }}</p>\n    </div>\n\n    <div style=\"background:#1a1a28;border-radius:12px;padding:20px;margin-bottom:16px;border-left:4px solid #00e5c8;\">\n      <h3 style=\"color:#00ffd9;margin:0 0 12px;font-size:14px;\">🤖 ARIA Ka Summary</h3>\n      <p style=\"color:#c0c0d8;line-height:1.7;margin:0;font-size:14px;\">{{ $('HTTP Request').first().json.choices[0].message.content }}</p>\n    </div>\n\n    <div style=\"display:flex;gap:12px;margin-bottom:16px;\">\n      <div style=\"flex:1;background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">\n        <div style=\"font-size:24px;\">👤</div>\n        <div style=\"font-size:12px;color:#9494b8;margin-top:4px;\">From</div>\n        <div style=\"font-size:14px;font-weight:bold;color:#f0f0f8;margin-top:4px;\">{{ $('Webhook').first().json.body.sender_name }}</div>\n      </div>\n      <div style=\"flex:1;background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">\n        <div style=\"font-size:24px;\">📌</div>\n        <div style=\"font-size:12px;color:#9494b8;margin-top:4px;\">Type</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "2e7ed031-2c52-4967-9793-a06950b96ec8",
+      "name": "Send a message",
+      "webhookId": "4d36640e-454d-44f6-950f-d0bce6f9d4ea",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rt8D00mnK3Zvhm7y",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "f53d003f-e632-44e8-8e34-1d6f1cc70038",
+  "meta": {
+    "instanceId": "f5711683970fad02dee589a0a84ef432f4bd6f4e245fd02046a318af37beb174"
+  },
+  "id": "2DPAKKAZhHLABcLA",
+  "tags": []
+}

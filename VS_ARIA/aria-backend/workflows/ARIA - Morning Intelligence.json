@@ -1,0 +1,199 @@
+{
+  "name": "ARIA - Morning Intelligence",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 5
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -592,
+        -96
+      ],
+      "id": "972cc388-7cb1-4628-a2bd-f55630c8a04a",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "chinmayeeyawalkar.10@gmail.com",
+          "mode": "list",
+          "cachedResultName": "chinmayeeyawalkar.10@gmail.com"
+        },
+        "timeMin": "={{ $now.startOf('day') }}",
+        "timeMax": "={{ $now.plus({ days: 7 }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        -368,
+        -96
+      ],
+      "id": "61fd8631-09e5-46c8-8683-15730e5d152b",
+      "name": "Get many events",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "0T1zRa64YKNLuIz1",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_GROQ_API_KEY_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Aaj ki date hai {{ $('Code').item.json.today }}. Tum ek expert Hindu Panchang calculator ho. Aaj ka complete Panchang banao aur ONLY valid JSON return karo — no extra text, no markdown. Format: {\\\"tithi\\\": \\\"...\\\", \\\"nakshatra\\\": \\\"...\\\", \\\"yoga\\\": \\\"...\\\", \\\"karana\\\": \\\"...\\\", \\\"vara\\\": \\\"...\\\", \\\"rahukaal\\\": \\\"...\\\", \\\"shubh_muhurt\\\": \\\"...\\\", \\\"festival\\\": \\\"...\\\", \\\"vrat\\\": \\\"...\\\", \\\"aaj_ka_mantra\\\": \\\"...\\\", \\\"special_note\\\": \\\"...\\\"}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        160,
+        -96
+      ],
+      "id": "7e5da846-a5f4-40f5-a7f8-2658ad6ea2d9",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const panchaResponse = $input.item.json.choices[0].message.content;\nconst cleaned = panchaResponse.replace(/```json|```/g, '').trim();\nconst panchang = JSON.parse(cleaned);\n\nconst events = $('Code').item.json;\n\n// Build complete morning report\nconst report = {\n  date: new Date().toLocaleDateString('en-IN', {timeZone: 'Asia/Calcutta'}),\n  today: events.today,\n  \n  // Panchang data\n  tithi: panchang.tithi || 'N/A',\n  nakshatra: panchang.nakshatra || 'N/A',\n  yoga: panchang.yoga || 'N/A',\n  rahukaal: panchang.rahukaal || 'N/A',\n  shubh_muhurt: panchang.shubh_muhurt || 'N/A',\n  vrat: panchang.vrat || 'N/A',\n  aaj_ka_mantra: panchang.aaj_ka_mantra || 'N/A',\n  special_note: panchang.special_note || 'N/A',\n  \n  // Events data\n  festivals: events.festivals || [],\n  exams: events.exams || [],\n  countdowns: events.countdowns || [],\n  \n  // Summary\n  has_festival: events.festivals.length > 0,\n  has_exam: events.exams.length > 0,\n  has_countdown: events.countdowns.length > 0\n};\n\nreturn [{ json: report }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        -96
+      ],
+      "id": "f9aff22a-5900-457c-9234-bde10c674b0d",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "sendTo": "chinmayeeyawalkar.10@gmail.com",
+        "subject": "=🌅 ARIA Morning Intelligence: {{ $json.today }}",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0d0d14;color:#f0f0f8;border-radius:20px;overflow:hidden;\">    <!-- Header -->   <div style=\"background:linear-gradient(135deg,#ff6b35,#ffb347,#7c6fff);padding:30px;text-align:center;\">     <h1 style=\"margin:0;font-size:48px;\">🌅</h1>     <h2 style=\"margin:10px 0 0;color:#fff;font-size:22px;\">ARIA Morning Intelligence</h2>     <p style=\"margin:8px 0 0;color:rgba(255,255,255,0.9);\">{{ $json.today }}</p>   </div>    <div style=\"padding:24px;\">      <!-- Panchang Section -->     <div style=\"margin-bottom:20px;\">       <h3 style=\"color:#f7c59f;font-size:16px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.1);\">🗓️ Aaj Ka Panchang</h3>       <div style=\"display:grid;grid-template-columns:1fr 1fr;gap:10px;\">         <div style=\"background:#1a1a28;border-radius:10px;padding:14px;\">           <div style=\"font-size:18px;\">🌙</div>           <div style=\"font-size:11px;color:#9494b8;margin-top:4px;\">Tithi</div>           <div style=\"font-size:13px;font-weight:bold;margin-top:2px;\">{{ $json.tithi }}</div>         </div>         <div style=\"background:#1a1a28;border-radius:10px;padding:14px;\">           <div style=\"font-size:18px;\">⭐</div>           <div style=\"font-size:11px;color:#9494b8;margin-top:4px;\">Nakshatra</div>           <div style=\"font-size:13px;font-weight:bold;margin-top:2px;\">{{ $json.nakshatra }}</div>         </div>         <div style=\"background:#1a1a28;border-radius:10px;padding:14px;\">           <div style=\"font-size:18px;\">🕐</div>           <div style=\"font-size:11px;color:#9494b8;margin-top:4px;\">Rahukaal</div>           <div style=\"font-size:13px;font-weight:bold;margin-top:2px;\">{{ $json.rahukaal }}</div>         </div>         <div style=\"background:#1a1a28;border-radius:10px;padding:14px;\">           <div style=\"font-size:18px;\">✨</div>           <div style=\"font-size:11px;color:#9494b8;margin-top:4px;\">Shubh Muhurt</div>           <div style=\"font-size:13px;font-weight:bold;margin-top:2px;\">{{ $json.shubh_muhurt }}</div>         </div>         <div style=\"background:#1a1a28;border-radius:10px;padding:14px;\">           <div style=\"font-size:18px;\">🍽️</div>           <div style=\"font-size:11px;color:#9494b8;margin-top:4px;\">Vrat</div>           <div style=\"font-size:13px;font-weight:bold;margin-top:2px;\">{{ $json.vrat }}</div>         </div>         <div style=\"background:#1a1a28;border-radius:10px;padding:14px;\">           <div style=\"font-size:18px;\">🔮</div>           <div style=\"font-size:11px;color:#9494b8;margin-top:4px;\">Yoga</div>           <div style=\"font-size:13px;font-weight:bold;margin-top:2px;\">{{ $json.yoga }}</div>         </div>       </div>     </div>      <!-- Mantra -->     <div style=\"background:linear-gradient(135deg,rgba(255,107,53,0.15),rgba(255,179,71,0.1));border-radius:12px;padding:16px;margin-bottom:20px;text-align:center;border:1px solid rgba(255,107,53,0.3);\">       <div style=\"font-size:13px;color:#f7c59f;margin-bottom:6px;font-weight:bold;\">🙏 Aaj Ka Mantra</div>       <div style=\"font-size:14px;color:#f0f0f8;line-height:1.7;font-style:italic;\">{{ $json.aaj_ka_mantra }}</div>     </div>      <!-- Festivals -->     {{ $json.has_festival ? `     <div style=\"margin-bottom:20px;\">       <h3 style=\"color:#ffb347;font-size:16px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.1);\">🎊 Upcoming Festivals</h3>       ${$json.festivals.map(f => `       <div style=\"background:#1a1a28;border-radius:10px;padding:14px;margin-bottom:8px;border-left:4px solid #ffb347;\">         <div style=\"font-weight:bold;\">${f.title}</div>         <div style=\"font-size:12px;color:#9494b8;margin-top:4px;\">${f.daysLeft === 0 ? '🎉 Aaj Hai!' : f.daysLeft + ' din baaki'}</div>       </div>`).join('')}     </div>` : '' }}      <!-- Exams -->     {{ $json.has_exam ? `     <div style=\"margin-bottom:20px;\">       <h3 style=\"color:#7c6fff;font-size:16px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.1);\">📚 Aaj Ke Exams</h3>       ${$json.exams.map(e => `       <div style=\"background:#1a1a28;border-radius:10px;padding:14px;margin-bottom:8px;border-left:4px solid #7c6fff;\">         <div style=\"font-weight:bold;\">${e.title}</div>         <div style=\"font-size:12px;color:#a08fff;margin-top:4px;\">💪 Tu kar sakti hai!</div>       </div>`).join('')}     </div>` : '' }}      <!-- Countdowns -->     {{ $json.has_countdown ? `     <div style=\"margin-bottom:20px;\">       <h3 style=\"color:#00e5c8;font-size:16px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.1);\">⏰ Upcoming Events</h3>       ${$json.countdowns.map(c => `       <div style=\"background:#1a1a28;border-radius:10px;padding:14px;margin-bottom:8px;border-left:4px solid #00e5c8;\">         <div style=\"font-weight:bold;\">${c.title}</div>         <div style=\"font-size:12px;color:#9494b8;margin-top:4px;\">⏰ ${c.daysLeft} din baaki</div>       </div>`).join('')}     </div>` : '' }}      <!-- Special Note -->     <div style=\"background:#1a1a28;border-radius:12px;padding:16px;margin-bottom:16px;border-left:4px solid #ff6b35;\">       <div style=\"font-size:12px;color:#9494b8;margin-bottom:6px;\">💡 Vishesh Jaankari</div>       <div style=\"font-size:13px;color:#c0c0d8;line-height:1.7;\">{{ $json.special_note }}</div>     </div>      <!-- Footer -->     <div style=\"background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">       <p style=\"color:#9494b8;font-size:12px;margin:0;\">🤖 ARIA 3.0 — Your Life's Second Brain \n Jai Shri Ram 🙏</p>     </div>    </div> </div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        -96
+      ],
+      "id": "86ae3352-a177-4ad5-9bbd-43b06ce4a97d",
+      "name": "Send a message",
+      "webhookId": "aa5a1302-a278-4729-9c95-327feb822bfa",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rt8D00mnK3Zvhm7y",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const events = $input.all();\nconst today = new Date();\n\n// Initialize categories\nconst result = {\n  festivals: [],\n  exams: [],\n  countdowns: [],\n  panchang_needed: true,\n  today: new Date().toLocaleDateString('hi-IN', {\n    weekday: 'long',\n    year: 'numeric',\n    month: 'long',\n    day: 'numeric',\n    timeZone: 'Asia/Calcutta'\n  })\n};\n\nfor (const event of events) {\n  const title = (event.json.summary || '').toLowerCase();\n  const eventDate = new Date(event.json.start?.dateTime || event.json.start?.date);\n  const daysLeft = Math.ceil((eventDate - today) / (1000 * 60 * 60 * 24));\n\n  // Festival check\n  if (title.includes('diwali') || title.includes('holi') ||\n      title.includes('eid') || title.includes('christmas') ||\n      title.includes('navratri') || title.includes('ganesh') ||\n      title.includes('festival') || title.includes('tyohaar') ||\n      title.includes('puja') || title.includes('jayanti')) {\n    result.festivals.push({\n      title: event.json.summary,\n      date: event.json.start?.dateTime || event.json.start?.date,\n      daysLeft: daysLeft\n    });\n  }\n\n  // Exam check\n  if (title.includes('exam') || title.includes('test') ||\n      title.includes('paper') || title.includes('quiz') ||\n      title.includes('pariksha') && daysLeft <= 1) {\n    result.exams.push({\n      title: event.json.summary,\n      date: event.json.start?.dateTime || event.json.start?.date,\n      daysLeft: daysLeft\n    });\n  }\n\n  // Countdown check — 1, 3, 5, 7 din baaki\n  if ([1, 3, 5, 7].includes(daysLeft)) {\n    result.countdowns.push({\n      title: event.json.summary,\n      date: event.json.start?.dateTime || event.json.start?.date,\n      daysLeft: daysLeft\n    });\n  }\n}\n\nreturn [{\n  json: result\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -112,
+        -96
+      ],
+      "id": "b99500ea-ce38-49fd-9f72-17235b331371",
+      "name": "Code"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0973e01d-0429-4568-a051-df093eeb566e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f5711683970fad02dee589a0a84ef432f4bd6f4e245fd02046a318af37beb174"
+  },
+  "id": "Stj6oDDNSs6RdfME",
+  "tags": []
+}

@@ -1,0 +1,335 @@
+{
+  "name": "ARIA - Calendar Intelligence",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        288,
+        624
+      ],
+      "id": "77cf2929-b67a-4f9b-b101-0c0466084fb1",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "chinmayeeyawalkar.10@gmail.com",
+          "mode": "list",
+          "cachedResultName": "chinmayeeyawalkar.10@gmail.com"
+        },
+        "timeMin": "={{ $now.minus({ hours: 6 }) }}",
+        "timeMax": "={{ $now.plus({ hours: 24 }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        512,
+        624
+      ],
+      "id": "4f7d496b-0aea-4bae-b203-30bca42eb02a",
+      "name": "Get many events",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "0T1zRa64YKNLuIz1",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.has_conflicts }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "equals"
+                    },
+                    "id": "1c6a1b01-288c-44d5-b10f-ba2ce060eb9c"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Conflict"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ac126681-ecdc-4550-97ad-c68af0ee9bce",
+                    "leftValue": "={{ $json.has_reminders }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Reminder"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d4d57b1f-1b9d-412b-a0c5-777192e4dfbb",
+                    "leftValue": "={{ $json.is_weekly_report }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Weekly Report"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        992,
+        608
+      ],
+      "id": "a0fb1b0b-cffd-4b23-956a-30f4b63a53a7",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "sendTo": "chinmayeeyawalkar.10@gmail.com",
+        "subject": "=⚠️ ARIA: Schedule Conflict Detected — {{ $('Code').item.json.today }}",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0d0d14;color:#f0f0f8;border-radius:20px;overflow:hidden;\">\n  <div style=\"background:linear-gradient(135deg,#ff4444,#ff6b35);padding:30px;text-align:center;\">\n    <h1 style=\"margin:0;font-size:48px;\">⚠️</h1>\n    <h2 style=\"margin:10px 0 0;color:#fff;font-size:22px;\">Schedule Conflict Detected!</h2>\n    <p style=\"margin:8px 0 0;color:rgba(255,255,255,0.9);\">{{ $('Code').item.json.today }}</p>\n  </div>\n  <div style=\"padding:24px;\">\n    {{ $('Code').item.json.conflicts.map(c => `\n    <div style=\"background:#1a1a28;border-radius:12px;padding:20px;margin-bottom:12px;border-left:4px solid #ff4444;\">\n      <h3 style=\"color:#ff6b6b;margin:0 0 12px;\">🔴 Conflict Found!</h3>\n      <p style=\"color:#c0c0d8;margin:0;\">📅 <b>${c.event1}</b></p>\n      <p style=\"color:#c0c0d8;margin:8px 0;\">📅 <b>${c.event2}</b></p>\n      <p style=\"color:#9494b8;font-size:12px;margin:8px 0 0;\">⏰ Time: ${c.time}</p>\n    </div>`).join('') }}\n    <div style=\"background:linear-gradient(135deg,rgba(255,68,68,0.1),rgba(255,107,53,0.1));border-radius:12px;padding:16px;text-align:center;border:1px solid rgba(255,68,68,0.2);\">\n      <p style=\"color:#ff6b6b;font-size:16px;margin:0;font-weight:bold;\">Please Reschedule Karo! 🙏</p>\n    </div>\n    <div style=\"margin-top:16px;background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">\n      <p style=\"color:#9494b8;font-size:12px;margin:0;\">🤖 ARIA 3.0 — Your Life's Second Brain</p>\n    </div>\n  </div>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1472,
+        272
+      ],
+      "id": "b825b681-0db1-4fae-b7fc-5ff6b2c5ce38",
+      "name": "Send a message",
+      "webhookId": "09868765-2806-488e-a750-87963577f223",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rt8D00mnK3Zvhm7y",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "chinmayeeyawalkar.10@gmail.com",
+        "subject": "=⏰ ARIA: Upcoming Meeting Reminder — {{ $('Code').item.json.today }}",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0d0d14;color:#f0f0f8;border-radius:20px;overflow:hidden;\">\n  <div style=\"background:linear-gradient(135deg,#7c6fff,#00e5c8);padding:30px;text-align:center;\">\n    <h1 style=\"margin:0;font-size:48px;\">⏰</h1>\n    <h2 style=\"margin:10px 0 0;color:#fff;font-size:22px;\">Meeting Reminder!</h2>\n    <p style=\"margin:8px 0 0;color:rgba(255,255,255,0.9);\">Agle 30 minute mein meetings hain!</p>\n  </div>\n  <div style=\"padding:24px;\">\n    {{ $('Code').item.json.reminders.map(r => `\n    <div style=\"background:#1a1a28;border-radius:12px;padding:20px;margin-bottom:12px;border-left:4px solid #7c6fff;\">\n      <h3 style=\"color:#a08fff;margin:0 0 8px;\">📅 ${r.title}</h3>\n      <p style=\"color:#c0c0d8;margin:0;\">🕐 Time: <b>${r.time}</b></p>\n      <p style=\"color:#00e5c8;font-size:13px;margin:8px 0 0;\">⚡ Sirf ${r.minutesLeft} minute baaki!</p>\n    </div>`).join('') }}\n    <div style=\"background:linear-gradient(135deg,rgba(124,111,255,0.1),rgba(0,229,200,0.1));border-radius:12px;padding:16px;text-align:center;border:1px solid rgba(124,111,255,0.2);\">\n      <p style=\"color:#a08fff;font-size:16px;margin:0;font-weight:bold;\">🚀 Ready Ho Jao!</p>\n    </div>\n    <div style=\"margin-top:16px;background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">\n      <p style=\"color:#9494b8;font-size:12px;margin:0;\">🤖 ARIA 3.0 — Your Life's Second Brain</p>\n    </div>\n  </div>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1472,
+        624
+      ],
+      "id": "2f02333c-8bc8-4899-91a0-9da72d5e5e0f",
+      "name": "Send a message1",
+      "webhookId": "09868765-2806-488e-a750-87963577f223",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rt8D00mnK3Zvhm7y",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_GROQ_API_KEY_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Ye mere is hafte ki meetings hain: {{ $('Code').item.json.weekly_events }}. Total events: {{ $('Code').item.json.total_events }}. Ek friendly weekly intelligence report banao Hindi mein jisme ho: 1) 📊 Total meetings ka summary, 2) 🏆 Is hafte ki achievements, 3) 📈 Productivity pattern, 4) 💡 Agle hafte ke liye suggestions, 5) 💪 Motivational closing message. Max 200 words. Emojis use karo!\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1472,
+        944
+      ],
+      "id": "fb72911b-4e69-48f5-85b7-af46457a5e2d",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "sendTo": "chinmayeeyawalkar.10@gmail.com",
+        "subject": "=📊 ARIA Weekly Intelligence Report — {{ $('Code').item.json.today }}",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0d0d14;color:#f0f0f8;border-radius:20px;overflow:hidden;\">\n  <div style=\"background:linear-gradient(135deg,#7c6fff,#ff6b9d);padding:30px;text-align:center;\">\n    <h1 style=\"margin:0;font-size:48px;\">📊</h1>\n    <h2 style=\"margin:10px 0 0;color:#fff;font-size:22px;\">Weekly Intelligence Report</h2>\n    <p style=\"margin:8px 0 0;color:rgba(255,255,255,0.9);\">{{ $('Code').item.json.today }}</p>\n  </div>\n  <div style=\"padding:24px;\">\n\n    <div style=\"display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;\">\n      <div style=\"background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">\n        <div style=\"font-size:32px;font-weight:900;color:#7c6fff;\">{{ $('Code').item.json.total_events }}</div>\n        <div style=\"font-size:12px;color:#9494b8;margin-top:4px;\">Total Events</div>\n      </div>\n      <div style=\"background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">\n        <div style=\"font-size:32px;font-weight:900;color:#00e5c8;\">{{ $('Code').item.json.conflicts.length }}</div>\n        <div style=\"font-size:12px;color:#9494b8;margin-top:4px;\">Conflicts</div>\n      </div>\n    </div>\n\n    <div style=\"background:#1a1a28;border-radius:12px;padding:20px;margin-bottom:16px;border-left:4px solid #7c6fff;\">\n      <h3 style=\"color:#a08fff;margin:0 0 12px;\">🧠 ARIA Ka Weekly Analysis</h3>\n      <p style=\"color:#c0c0d8;line-height:1.8;margin:0;white-space:pre-line;\">{{ $('HTTP Request').item.json.choices[0].message.content }}</p>\n    </div>\n\n    <div style=\"background:linear-gradient(135deg,rgba(124,111,255,0.1),rgba(255,107,157,0.1));border-radius:12px;padding:16px;text-align:center;border:1px solid rgba(124,111,255,0.2);\">\n      <p style=\"color:#a08fff;font-size:16px;margin:0;font-weight:bold;\">🌟 Keep Going — Best Is Yet To Come! 🌟</p>\n    </div>\n\n    <div style=\"margin-top:16px;background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">\n      <p style=\"color:#9494b8;font-size:12px;margin:0;\">🤖 ARIA 3.0 — Your Life's Second Brain</p>\n    </div>\n  </div>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1712,
+        944
+      ],
+      "id": "40d8b37c-27be-4128-ac7a-f6e6e2f4283c",
+      "name": "Send a message2",
+      "webhookId": "09868765-2806-488e-a750-87963577f223",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rt8D00mnK3Zvhm7y",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const events = $input.all();\nconst now = new Date();\nconst today = new Date();\n\n// Check if Sunday for weekly report\nconst isSunday = now.getDay() === 0;\nconst isWeeklyReportTime = isSunday && now.getHours() === 8;\n\n// Find conflicts\nconst conflicts = [];\nfor (let i = 0; i < events.length; i++) {\n  for (let j = i + 1; j < events.length; j++) {\n    const event1Start = new Date(events[i].json.start?.dateTime || events[i].json.start?.date);\n    const event1End = new Date(events[i].json.end?.dateTime || events[i].json.end?.date);\n    const event2Start = new Date(events[j].json.start?.dateTime || events[j].json.start?.date);\n    const event2End = new Date(events[j].json.end?.dateTime || events[j].json.end?.date);\n\n    if (event1Start < event2End && event1End > event2Start) {\n      conflicts.push({\n        event1: events[i].json.summary || 'Event 1',\n        event2: events[j].json.summary || 'Event 2',\n        time: event1Start.toLocaleTimeString('hi-IN', {timeZone: 'Asia/Calcutta'})\n      });\n    }\n  }\n}\n\n// Find upcoming reminders (next 30 min)\nconst reminders = events.filter(e => {\n  const eventTime = new Date(e.json.start?.dateTime || e.json.start?.date);\n  const diffMinutes = (eventTime - now) / (1000 * 60);\n  return diffMinutes > 0 && diffMinutes <= 30;\n}).map(e => ({\n  title: e.json.summary || 'Event',\n  time: new Date(e.json.start?.dateTime || e.json.start?.date)\n    .toLocaleTimeString('hi-IN', {timeZone: 'Asia/Calcutta'}),\n  minutesLeft: Math.ceil((new Date(e.json.start?.dateTime || e.json.start?.date) - now) / (1000 * 60))\n}));\n\n// Weekly events summary\nconst weeklyEvents = events.map(e => e.json.summary).join(', ');\n\nreturn [{\n  json: {\n    has_conflicts: conflicts.length > 0,\n    conflicts: conflicts,\n    has_reminders: reminders.length > 0,\n    reminders: reminders,\n    is_weekly_report: isWeeklyReportTime,\n    weekly_events: weeklyEvents,\n    total_events: events.length,\n    today: now.toLocaleDateString('hi-IN', {\n      weekday: 'long',\n      year: 'numeric',\n      month: 'long',\n      day: 'numeric',\n      timeZone: 'Asia/Calcutta'\n    })\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        624
+      ],
+      "id": "0cbbbd4d-7b80-4192-968f-219c021666b6",
+      "name": "Code"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "296c1501-6bcc-40a4-87ff-e38e43261d1d",
+  "meta": {
+    "instanceId": "f5711683970fad02dee589a0a84ef432f4bd6f4e245fd02046a318af37beb174"
+  },
+  "id": "oWeOvf9A9hL31QYY",
+  "tags": []
+}

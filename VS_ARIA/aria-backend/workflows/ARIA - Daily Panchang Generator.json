@@ -1,0 +1,222 @@
+{
+  "name": "ARIA - Daily Panchang Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 5
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "116be3c2-364a-4f62-8ff4-c5e771bcac06",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_GROQ_API_KEY_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Aaj ki date hai {{ $now.toFormat('dd MMMM yyyy') }}. Tum ek expert Hindu Panchang calculator ho. Aaj ka complete Panchang banao aur ONLY valid JSON return karo — no extra text, no markdown. Format: {\\\"tithi\\\": \\\"...\\\", \\\"nakshatra\\\": \\\"...\\\", \\\"yoga\\\": \\\"...\\\", \\\"karana\\\": \\\"...\\\", \\\"vara\\\": \\\"...\\\", \\\"rahukaal\\\": \\\"...\\\", \\\"shubh_muhurt\\\": \\\"...\\\", \\\"festival\\\": \\\"...\\\", \\\"vrat\\\": \\\"...\\\", \\\"aaj_ka_mantra\\\": \\\"...\\\", \\\"special_note\\\": \\\"...\\\"}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "c863e0d5-20a0-458a-851b-7e578a4ccf84",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "tableId": "daily_panchang",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "date",
+              "fieldValue": "={{ $json.date }}"
+            },
+            {
+              "fieldId": "tithi",
+              "fieldValue": "={{ $json.tithi }}"
+            },
+            {
+              "fieldId": "nakshatra",
+              "fieldValue": "={{ $json.nakshatra }}"
+            },
+            {
+              "fieldId": "yoga",
+              "fieldValue": "={{ $json.yoga }}"
+            },
+            {
+              "fieldId": "karana",
+              "fieldValue": "={{ $json.karana }}"
+            },
+            {
+              "fieldId": "vara",
+              "fieldValue": "={{ $json.vara }}"
+            },
+            {
+              "fieldId": "rahukaal",
+              "fieldValue": "={{ $json.rahukaal }}"
+            },
+            {
+              "fieldId": "shubh_muhurt",
+              "fieldValue": "={{ $json.shubh_muhurt }}"
+            },
+            {
+              "fieldId": "festival",
+              "fieldValue": "={{ $json.festival }}"
+            },
+            {
+              "fieldId": "vrat",
+              "fieldValue": "={{ $json.vrat }}"
+            },
+            {
+              "fieldId": "aaj_ka_mantra",
+              "fieldValue": "={{ $json.aaj_ka_mantra }}"
+            },
+            {
+              "fieldId": "special_note",
+              "fieldValue": "={{ $json.special_note }}"
+            },
+            {
+              "fieldId": "language",
+              "fieldValue": "={{ $json.language }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        624,
+        0
+      ],
+      "id": "938baa9f-6b8f-4f62-9bd7-03823395af48",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "wqPxZDI1ztyuU6gq",
+          "name": "SUPABASE DB"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "chinmayeeyawalkar.10@gmail.com",
+        "subject": "=🌅 ARIA Panchang: {{ $('Code').item.json.vara }}, {{ $('Code').item.json.date }} Ka Shubh Din!",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0d0d14;color:#f0f0f8;border-radius:20px;overflow:hidden;\">    <div style=\"background:linear-gradient(135deg,#ff6b35,#f7c59f);padding:30px;text-align:center;\">     <h1 style=\"margin:0;font-size:48px;\">🌅</h1>     <h2 style=\"margin:10px 0 0;color:#fff;font-size:22px;\">Aaj Ka Panchang</h2>     <p style=\"margin:8px 0 0;color:rgba(255,255,255,0.9);font-size:16px;\">{{ $('Code').item.json.vara }} · {{ $('Code').item.json.date }}</p>   </div>    <div style=\"padding:24px;\">      <!-- Panchang Grid -->     <div style=\"display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;\">              <div style=\"background:#1a1a28;border-radius:12px;padding:16px;\">         <div style=\"font-size:20px;margin-bottom:6px;\">🌙</div>         <div style=\"font-size:11px;color:#9494b8;\">Tithi</div>         <div style=\"font-size:15px;font-weight:bold;color:#f0f0f8;margin-top:4px;\">{{ $('Code').item.json.tithi }}</div>       </div>        <div style=\"background:#1a1a28;border-radius:12px;padding:16px;\">         <div style=\"font-size:20px;margin-bottom:6px;\">⭐</div>         <div style=\"font-size:11px;color:#9494b8;\">Nakshatra</div>         <div style=\"font-size:15px;font-weight:bold;color:#f0f0f8;margin-top:4px;\">{{ $('Code').item.json.nakshatra }}</div>       </div>        <div style=\"background:#1a1a28;border-radius:12px;padding:16px;\">         <div style=\"font-size:20px;margin-bottom:6px;\">🕐</div>         <div style=\"font-size:11px;color:#9494b8;\">Rahukaal</div>         <div style=\"font-size:15px;font-weight:bold;color:#f0f0f8;margin-top:4px;\">{{ $('Code').item.json.rahukaal }}</div>       </div>        <div style=\"background:#1a1a28;border-radius:12px;padding:16px;\">         <div style=\"font-size:20px;margin-bottom:6px;\">✨</div>         <div style=\"font-size:11px;color:#9494b8;\">Shubh Muhurt</div>         <div style=\"font-size:15px;font-weight:bold;color:#f0f0f8;margin-top:4px;\">{{ $('Code').item.json.shubh_muhurt }}</div>       </div>        <div style=\"background:#1a1a28;border-radius:12px;padding:16px;\">         <div style=\"font-size:20px;margin-bottom:6px;\">🎊</div>         <div style=\"font-size:11px;color:#9494b8;\">Festival</div>         <div style=\"font-size:15px;font-weight:bold;color:#f0f0f8;margin-top:4px;\">{{ $('Code').item.json.festival }}</div>       </div>        <div style=\"background:#1a1a28;border-radius:12px;padding:16px;\">         <div style=\"font-size:20px;margin-bottom:6px;\">🍽️</div>         <div style=\"font-size:11px;color:#9494b8;\">Vrat</div>         <div style=\"font-size:15px;font-weight:bold;color:#f0f0f8;margin-top:4px;\">{{ $('Code').item.json.vrat }}</div>       </div>      </div>      <!-- Mantra -->     <div style=\"background:linear-gradient(135deg,rgba(255,107,53,0.15),rgba(247,197,159,0.1));border-radius:12px;padding:20px;margin-bottom:16px;border:1px solid rgba(255,107,53,0.3);text-align:center;\">       <div style=\"font-size:14px;color:#f7c59f;margin-bottom:8px;font-weight:bold;\">🙏 Aaj Ka Mantra</div>       <div style=\"font-size:15px;color:#f0f0f8;line-height:1.7;font-style:italic;\">{{ $('Code').item.json.aaj_ka_mantra }}</div>     </div>      <!-- Special Note -->     <div style=\"background:#1a1a28;border-radius:12px;padding:16px;margin-bottom:16px;border-left:4px solid #ff6b35;\">       <div style=\"font-size:12px;color:#9494b8;margin-bottom:8px;\">💡 Vishesh Jaankari</div>       <div style=\"font-size:14px;color:#c0c0d8;line-height:1.7;\">{{ $('Code').item.json.special_note }}</div>     </div>      <div style=\"background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">       <p style=\"color:#9494b8;font-size:12px;margin:0;\">🤖 ARIA — Your Life's Second Brain \n Jai Shri Ram 🙏</p>     </div>   </div>  </div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        0
+      ],
+      "id": "12bad3a4-418a-4652-a3ee-5114dbe695cb",
+      "name": "Send a message",
+      "webhookId": "0011f700-2148-4ec7-b9c8-a3cab2c33964",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rt8D00mnK3Zvhm7y",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.item.json.choices[0].message.content;\n\n// Clean response\nconst cleaned = response.replace(/```json|```/g, '').trim();\n\n// Parse JSON\nconst parsed = JSON.parse(cleaned);\n\nreturn [{\n  json: {\n    date: $now.toFormat('yyyy-MM-dd'),\n    tithi: parsed.tithi || 'N/A',\n    nakshatra: parsed.nakshatra || 'N/A',\n    yoga: parsed.yoga || 'N/A',\n    karana: parsed.karana || 'N/A',\n    vara: parsed.vara || 'N/A',\n    rahukaal: parsed.rahukaal || 'N/A',\n    shubh_muhurt: parsed.shubh_muhurt || 'N/A',\n    festival: parsed.festival || 'N/A',\n    vrat: parsed.vrat || 'N/A',\n    aaj_ka_mantra: parsed.aaj_ka_mantra || 'N/A',\n    special_note: parsed.special_note || 'N/A',\n    language: 'hindi'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "9ba63344-4227-4da3-bf72-1c240cfc1023",
+      "name": "Code"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "5760dce8-fa61-49e2-8f60-cddb2e4dd500",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f5711683970fad02dee589a0a84ef432f4bd6f4e245fd02046a318af37beb174"
+  },
+  "id": "T9osXGIJ1xV8oYVe",
+  "tags": []
+}

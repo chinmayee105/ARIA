@@ -1,0 +1,171 @@
+{
+  "name": "ARIA - Achievement Celebrator",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "achievement",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2851f387-9e8b-4194-ac0a-38ebed1c5c7d",
+      "name": "Webhook",
+      "webhookId": "b253e832-6ee3-4382-bbc7-affca13422c8"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_GROQ_API_KEY_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Tum ek super excited best friend ho jo achievements celebrate karta hai! {{ $json.name }} ne ye achieve kiya: '{{ $json.achievement }}'. Unke liye ek amazing celebration message likho Hindi mein jo: 1) Unki specific achievement ko highlight kare, 2) Unki mehnat ki tarif kare, 3) Unhe aur bade sapne dekhne ke liye inspire kare, 4) Family ko bhi involve kare. Super energetic, fun aur warm tone! Max 120 words. Bahut saare emojis use karo! 🎉🏆⭐\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        256,
+        0
+      ],
+      "id": "dc5787cd-277d-4159-8b0b-976312e8ec4d",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "tableId": "achievements",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "user_id",
+              "fieldValue": "={{ $('Webhook').first().json.body.user_id }}"
+            },
+            {
+              "fieldId": "family_id",
+              "fieldValue": "={{ $('Webhook').first().json.body.family_id }}"
+            },
+            {
+              "fieldId": "title",
+              "fieldValue": "={{ $('Webhook').first().json.body.achievement }}"
+            },
+            {
+              "fieldId": "description",
+              "fieldValue": "={{ $('HTTP Request').item.json.choices[0].message.content }}"
+            },
+            {
+              "fieldId": "category",
+              "fieldValue": "={{ $('Webhook').first().json.body.category }}"
+            },
+            {
+              "fieldId": "achieved_on",
+              "fieldValue": "={{ $now.toFormat('yyyy-MM-dd') }}"
+            },
+            {
+              "fieldId": "celebrated",
+              "fieldValue": "true"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        464,
+        0
+      ],
+      "id": "ccde5b1d-8bd4-40d9-a422-8d84b332ae76",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "wqPxZDI1ztyuU6gq",
+          "name": "SUPABASE DB"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "chinmayeeyawalkar.10@gmail.com",
+        "subject": "=🏆 ARIA: {{ $('Webhook').item.json.name }} Ne Kuch Kamaal Kar Diya!",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0d0d14;color:#f0f0f8;border-radius:20px;overflow:hidden;\">    <div style=\"background:linear-gradient(135deg,#ffb347,#ff6b9d);padding:30px;text-align:center;\">     <h1 style=\"margin:0;font-size:56px;\">🏆</h1>     <h2 style=\"margin:10px 0 0;color:#fff;font-size:24px;\">Achievement Unlocked!</h2>     <p style=\"margin:8px 0 0;color:rgba(255,255,255,0.9);font-size:16px;font-weight:bold;\">{{ $('Webhook').item.json.achievement }}</p>   </div>    <div style=\"padding:24px;\">      <div style=\"background:#1a1a28;border-radius:12px;padding:20px;margin-bottom:16px;border-left:4px solid #ffb347;\">       <h3 style=\"color:#ffc97a;margin:0 0 12px;font-size:14px;\">🎉 ARIA Ki Taraf Se</h3>       <p style=\"color:#c0c0d8;line-height:1.7;margin:0;font-size:14px;\">{{ $('HTTP Request').item.json.choices[0].message.content }}</p>     </div>      <div style=\"display:flex;gap:12px;margin-bottom:16px;\">       <div style=\"flex:1;background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">         <div style=\"font-size:24px;\">👤</div>         <div style=\"font-size:12px;color:#9494b8;margin-top:4px;\">Achiever</div>         <div style=\"font-size:14px;font-weight:bold;color:#f0f0f8;margin-top:4px;\">{{ $('Webhook').item.json.name }}</div>       </div>       <div style=\"flex:1;background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">         <div style=\"font-size:24px;\">📅</div>         <div style=\"font-size:12px;color:#9494b8;margin-top:4px;\">Date</div>         <div style=\"font-size:14px;font-weight:bold;color:#f0f0f8;margin-top:4px;\">{{ $now.toFormat('dd MMM yyyy') }}</div>       </div>       <div style=\"flex:1;background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">         <div style=\"font-size:24px;\">⭐</div>         <div style=\"font-size:12px;color:#9494b8;margin-top:4px;\">Category</div>         <div style=\"font-size:14px;font-weight:bold;color:#f0f0f8;margin-top:4px;\">{{ $('Webhook').item.json.category }}</div>       </div>     </div>      <div style=\"background:linear-gradient(135deg,rgba(255,179,71,0.1),rgba(255,107,157,0.1));border-radius:12px;padding:16px;text-align:center;border:1px solid rgba(255,179,71,0.2);\">       <p style=\"color:#ffc97a;font-size:18px;margin:0;font-weight:bold;\">🌟 Keep Shining! 🌟</p>     </div>      <div style=\"margin-top:16px;background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">       <p style=\"color:#9494b8;font-size:12px;margin:0;\">🤖 ARIA — Your Life's Second Brain</p>     </div>   </div>  </div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "4c4bb15d-89e5-40fd-8327-dd2d9648059e",
+      "name": "Send a message",
+      "webhookId": "4d36640e-454d-44f6-950f-d0bce6f9d4ea",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rt8D00mnK3Zvhm7y",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "7b4e9bd8-c4fc-4f41-b181-3084ecd8afb8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f5711683970fad02dee589a0a84ef432f4bd6f4e245fd02046a318af37beb174"
+  },
+  "id": "OsL31je7U1lfp9RN",
+  "tags": []
+}

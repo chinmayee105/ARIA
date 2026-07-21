@@ -1,0 +1,155 @@
+{
+  "name": "ARIA - Multi Language Engine",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "translate",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "95249526-08aa-4ad7-924e-45943c26a522",
+      "name": "Webhook",
+      "webhookId": "9b9ba659-a3f1-4512-9428-27a12f947698"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_GROQ_API_KEY_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Tum ek expert Indian language translator ho. Ye content translate karo '{{ $('Webhook').first().json.body.language }}' mein: '{{ $('Webhook').first().json.body.content }}'. Rules: 1) Sirf translation do — koi explanation nahi, 2) Cultural context maintain karo, 3) Emojis waise hi rakho, 4) Formal aur respectful tone rakho. Supported languages: Hindi, English, Marathi, Gujarati, Tamil, Bengali, Telugu. ONLY translated text return karo.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        256,
+        0
+      ],
+      "id": "4468c767-826e-4278-8c78-c1f01f28bd95",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "tableId": "cultural_stories",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "festival_name",
+              "fieldValue": "={{ $('Webhook').first().json.body.title }}"
+            },
+            {
+              "fieldId": "story",
+              "fieldValue": "={{ $('HTTP Request').first().json.choices[0].message.content }}"
+            },
+            {
+              "fieldId": "language",
+              "fieldValue": "={{ $('Webhook').first().json.body.language }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        464,
+        0
+      ],
+      "id": "c9f000e5-d24d-46a8-816c-5f40f340c0a3",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "wqPxZDI1ztyuU6gq",
+          "name": "SUPABASE DB"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "chinmayeeyawalkar.10@gmail.com",
+        "subject": "=🌍 ARIA: {{ $('Webhook').first().json.body.title }} — {{ $('Webhook').first().json.body.language }} Mein!",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0d0d14;color:#f0f0f8;border-radius:20px;overflow:hidden;\">    <div style=\"background:linear-gradient(135deg,#7c6fff,#00e5c8);padding:30px;text-align:center;\">     <h1 style=\"margin:0;font-size:48px;\">🌍</h1>     <h2 style=\"margin:10px 0 0;color:#fff;font-size:24px;\">{{ $('Webhook').first().json.body.title }}</h2>     <p style=\"margin:8px 0 0;color:rgba(255,255,255,0.9);\">{{ $('Webhook').first().json.body.language }} Translation</p>   </div>    <div style=\"padding:24px;\">      <div style=\"background:#1a1a28;border-radius:12px;padding:20px;margin-bottom:16px;border-left:4px solid #7c6fff;\">       <h3 style=\"color:#a08fff;margin:0 0 12px;font-size:14px;\">✨ Translated Content</h3>       <p style=\"color:#c0c0d8;line-height:1.8;margin:0;font-size:14px;white-space:pre-line;\">{{ $('HTTP Request').first().json.choices[0].message.content }}</p>     </div>      <div style=\"display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;\">       <div style=\"background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">         <div style=\"font-size:24px;\">📝</div>         <div style=\"font-size:12px;color:#9494b8;margin-top:4px;\">Original Title</div>         <div style=\"font-size:14px;font-weight:bold;color:#f0f0f8;margin-top:4px;\">{{ $('Webhook').first().json.body.title }}</div>       </div>       <div style=\"background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">         <div style=\"font-size:24px;\">🌍</div>         <div style=\"font-size:12px;color:#9494b8;margin-top:4px;\">Language</div>         <div style=\"font-size:14px;font-weight:bold;color:#f0f0f8;margin-top:4px;\">{{ $('Webhook').first().json.body.language }}</div>       </div>     </div>      <div style=\"background:linear-gradient(135deg,rgba(124,111,255,0.1),rgba(0,229,200,0.1));border-radius:12px;padding:16px;text-align:center;border:1px solid rgba(124,111,255,0.2);\">       <p style=\"color:#a08fff;font-size:16px;margin:0;font-weight:bold;\">🇮🇳 Bharat Ki Awaaz — ARIA 🇮🇳</p>     </div>      <div style=\"margin-top:16px;background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">       <p style=\"color:#9494b8;font-size:12px;margin:0;\">🤖 ARIA — Your Life's Second Brain</p>     </div>   </div>  </div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        704,
+        0
+      ],
+      "id": "7c09c2e3-453e-4f25-99e1-649c0d95233c",
+      "name": "Send a message",
+      "webhookId": "5bf0d297-8a83-4708-bdba-041cc134c279",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rt8D00mnK3Zvhm7y",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "1b108da2-ae76-4798-8687-eb1c68532dbe",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f5711683970fad02dee589a0a84ef432f4bd6f4e245fd02046a318af37beb174"
+  },
+  "id": "30u7On0CN2IFrUb9",
+  "tags": []
+}

@@ -1,0 +1,159 @@
+{
+  "name": "ARIA - Emotion Aware Scheduler",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mood-check",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "94317388-fd86-472d-9ab3-8adb5940053d",
+      "name": "Webhook",
+      "webhookId": "7b0c1a29-445f-49eb-861c-6d6073d76463"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_GROQ_API_KEY_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Tum ek empathetic AI life coach ho. User ka naam {{ $('Webhook').first().json.body.name }} hai aur abhi unka mood '{{ $('Webhook').first().json.body.mood }}' hai. Unki energy level '{{ $('Webhook').first().json.body.energy }}' hai. Aaj ke events hain: '{{ $('Webhook').first().json.body.events }}'. Unke liye ek personalized schedule suggestion do Hindi mein jo: 1) Unke mood ko acknowledge kare warmly, 2) Mood ke hisaab se schedule adjust karne ki suggestion do, 3) 3 specific actionable tips do, 4) Ek motivational closing line do. Caring aur supportive tone rakho. Max 150 words. Emojis use karo! 💙\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        240,
+        0
+      ],
+      "id": "fda2626b-afa0-48cc-be8e-71d7e359e400",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "tableId": "mood_logs",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "user_id",
+              "fieldValue": "={{ $('Webhook').first().json.body.user_id }}"
+            },
+            {
+              "fieldId": "mood",
+              "fieldValue": "={{ $('Webhook').first().json.body.mood }}"
+            },
+            {
+              "fieldId": "energy_level",
+              "fieldValue": "={{ $('Webhook').first().json.body.energy }}"
+            },
+            {
+              "fieldId": "note",
+              "fieldValue": "={{ $('HTTP Request').first().json.choices[0].message.content }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        496,
+        0
+      ],
+      "id": "ce805bb8-5dda-4c29-beea-b95e46bfedf1",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "wqPxZDI1ztyuU6gq",
+          "name": "SUPABASE DB"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "chinmayeeyawalkar.10@gmail.com",
+        "subject": "=💙 ARIA: {{ $('Webhook').first().json.body.name }}, Aaj Ka Personalized Schedule!",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0d0d14;color:#f0f0f8;border-radius:20px;overflow:hidden;\">    <div style=\"background:linear-gradient(135deg,#7c6fff,#ff6b9d);padding:30px;text-align:center;\">     <h1 style=\"margin:0;font-size:48px;\">💙</h1>     <h2 style=\"margin:10px 0 0;color:#fff;font-size:22px;\">Tera Personalized Schedule</h2>     <p style=\"margin:8px 0 0;color:rgba(255,255,255,0.9);\">Mood: {{ $('Webhook').first().json.body.mood }} · Energy: {{ $('Webhook').first().json.body.energy }}</p>   </div>    <div style=\"padding:24px;\">      <div style=\"background:#1a1a28;border-radius:12px;padding:20px;margin-bottom:16px;border-left:4px solid #7c6fff;\">       <h3 style=\"color:#a08fff;margin:0 0 12px;font-size:14px;\">🧠 ARIA Ka Suggestion</h3>       <p style=\"color:#c0c0d8;line-height:1.7;margin:0;font-size:14px;\">{{ $('HTTP Request').first().json.choices[0].message.content }}</p>     </div>      <div style=\"display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;\">       <div style=\"background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">         <div style=\"font-size:28px;\">{{ $('Webhook').first().json.body.mood === 'stressed' ? '😤' : $('Webhook').first().json.body.mood === 'tired' ? '😴' : $('Webhook').first().json.body.mood === 'focused' ? '🔥' : $('Webhook').first().json.body.mood === 'happy' ? '😊' : '😐' }}</div>         <div style=\"font-size:12px;color:#9494b8;margin-top:4px;\">Current Mood</div>         <div style=\"font-size:14px;font-weight:bold;color:#f0f0f8;margin-top:4px;\">{{ $('Webhook').first().json.body.mood }}</div>       </div>       <div style=\"background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">         <div style=\"font-size:28px;\">⚡</div>         <div style=\"font-size:12px;color:#9494b8;margin-top:4px;\">Energy Level</div>         <div style=\"font-size:14px;font-weight:bold;color:#f0f0f8;margin-top:4px;\">{{ $('Webhook').first().json.body.energy }}</div>       </div>     </div>      <div style=\"background:linear-gradient(135deg,rgba(124,111,255,0.1),rgba(255,107,157,0.1));border-radius:12px;padding:16px;text-align:center;border:1px solid rgba(124,111,255,0.2);\">       <p style=\"color:#a08fff;font-size:16px;margin:0;font-weight:bold;\">💙 ARIA Hamesha Tere Saath Hai!</p>     </div>      <div style=\"margin-top:16px;background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">       <p style=\"color:#9494b8;font-size:12px;margin:0;\">🤖 ARIA — Your Life's Second Brain</p>     </div>   </div>  </div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        752,
+        0
+      ],
+      "id": "682dee5a-98c5-4747-9de3-6f82387ebbf8",
+      "name": "Send a message",
+      "webhookId": "3c44955a-2beb-4c5e-bf42-d0dc3243fc37",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rt8D00mnK3Zvhm7y",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "204b4a63-a2d2-4034-aae4-fdb4186bf073",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f5711683970fad02dee589a0a84ef432f4bd6f4e245fd02046a318af37beb174"
+  },
+  "id": "ZIXedxrNeIGzlKVl",
+  "tags": []
+}

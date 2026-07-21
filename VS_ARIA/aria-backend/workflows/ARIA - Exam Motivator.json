@@ -1,0 +1,214 @@
+{
+  "name": "ARIA - Exam Motivator",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b5e9daa9-c8fc-4a9f-8a74-7ecea01976cb",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "chinmayeeyawalkar.10@gmail.com",
+          "mode": "list",
+          "cachedResultName": "chinmayeeyawalkar.10@gmail.com"
+        },
+        "returnAll": true,
+        "timeMin": "={{ $now.minus({ days: 2 }) }}",
+        "timeMax": "={{ $now.plus({ days: 2 }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "5c8d110f-753d-418f-96f0-25b7381f6cdf",
+      "name": "Get many events",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "0T1zRa64YKNLuIz1",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_GROQ_API_KEY_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Tum ek caring aur motivating teacher ho. Aaj ek student ka '{{ $('Get many events').item.json.summary }}' hai. Unke liye ek super motivational message likho Hindi mein jo: 1) Unki mehnat ko acknowledge kare, 2) Confidence boost kare, 3) Exam ke liye practical tips de (3 tips), 4) Ek powerful closing line ho. Friendly, warm aur energetic tone rakho. Max 150 words. Emojis zaroor use karo! 🌟\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        704,
+        -112
+      ],
+      "id": "51bd2a77-dbfe-45a6-83c0-b3d9ac93d614",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "sendTo": "chinmayeeyawalkar.10@gmail.com",
+        "subject": "=📚 ARIA: Aaj Tera {{ $('Get many events').item.json.summary }} Hai — Tu Kar Sakti Hai!",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0d0d14;color:#f0f0f8;border-radius:20px;overflow:hidden;\">\n\n  <div style=\"background:linear-gradient(135deg,#7c6fff,#ff6b9d);padding:30px;text-align:center;\">\n    <h1 style=\"margin:0;font-size:48px;\">📚</h1>\n    <h2 style=\"margin:10px 0 0;color:#fff;font-size:22px;\">{{ $('Get many events').item.json.summary }}</h2>\n    <p style=\"margin:8px 0 0;color:rgba(255,255,255,0.8);\">Aaj ka din tera hai — shine karo! ⭐</p>\n  </div>\n\n  <div style=\"padding:24px;\">\n    <div style=\"background:#1a1a28;border-radius:12px;padding:20px;margin-bottom:16px;border-left:4px solid #ff6b9d;\">\n      <h3 style=\"color:#ff8fb0;margin:0 0 12px;font-size:14px;\">💪 ARIA Ka Motivational Message</h3>\n      <p style=\"color:#c0c0d8;line-height:1.7;margin:0;font-size:14px;\">{{ $('HTTP Request').item.json.choices[0].message.content }}</p>\n    </div>\n\n    <div style=\"background:linear-gradient(135deg,rgba(124,111,255,0.1),rgba(255,107,157,0.1));border-radius:12px;padding:16px;text-align:center;border:1px solid rgba(124,111,255,0.2);\">\n      <p style=\"color:#a08fff;font-size:18px;margin:0;font-weight:bold;\">🌟 You've Got This! 🌟</p>\n    </div>\n\n    <div style=\"margin-top:16px;background:#1a1a28;border-radius:12px;padding:16px;text-align:center;\">\n      <p style=\"color:#9494b8;font-size:12px;margin:0;\">🤖 ARIA — Your Life's Second Brain</p>\n    </div>\n  </div>\n\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        928,
+        -112
+      ],
+      "id": "feb7dfde-072b-40ff-9405-23d6b2b7649c",
+      "name": "Send a message",
+      "webhookId": "cd232b40-8610-47d6-839f-c797313fb8cf",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rt8D00mnK3Zvhm7y",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8f5e9156-f754-49e8-a0aa-3359284c2331",
+              "leftValue": "={{ $json.summary.toLowerCase() }}",
+              "rightValue": "exam",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "830c4de9-26e5-47bf-8eb5-107743d6e952",
+              "leftValue": "={{ $json.summary.toLowerCase() }}",
+              "rightValue": "test",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "f673fec1-b00a-49d9-ab78-f667b0175a29",
+              "leftValue": "={{ $json.summary.toLowerCase() }}",
+              "rightValue": "paper",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "3be9c360-fbd8-469e-9910-555c261ed8da",
+      "name": "If1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "70fa6bb3-e7af-47b9-a643-4ba04ebda2d5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f5711683970fad02dee589a0a84ef432f4bd6f4e245fd02046a318af37beb174"
+  },
+  "id": "gDC5DBaiJkAVALpz",
+  "tags": []
+}

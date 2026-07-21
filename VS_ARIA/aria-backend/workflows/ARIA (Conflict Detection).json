@@ -1,0 +1,170 @@
+{
+  "name": "ARIA (Conflict Detection)",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "calendarId": {
+          "__rl": true,
+          "value": "chinmayeeyawalkar.10@gmail.com",
+          "mode": "list",
+          "cachedResultName": "chinmayeeyawalkar.10@gmail.com"
+        },
+        "triggerOn": "eventCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTrigger",
+      "typeVersion": 1,
+      "position": [
+        -752,
+        128
+      ],
+      "id": "cb939466-fe9b-45a4-91ae-d5bd36e2b839",
+      "name": "Google Calendar Trigger",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "0T1zRa64YKNLuIz1",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "chinmayeeyawalkar.10@gmail.com",
+          "mode": "list",
+          "cachedResultName": "chinmayeeyawalkar.10@gmail.com"
+        },
+        "timeMin": "={{ $('Google Calendar Trigger').item.json.start.dateTime }}",
+        "timeMax": "={{ $('Google Calendar Trigger').item.json.end.dateTime }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        -544,
+        128
+      ],
+      "id": "e3c4b6ad-41d0-4e1d-8cf8-c01666603243",
+      "name": "Get many events",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "0T1zRa64YKNLuIz1",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "72c77305-e082-465a-9204-5f781721942a",
+              "leftValue": "={{ $input.all().length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -336,
+        128
+      ],
+      "id": "7e8d291a-f623-4440-a193-ab285cb56c5b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "chinmayeeyawalkar.10@gmail.com",
+        "subject": "⚠️ ARIA: Schedule Conflict Detected!",
+        "message": "=<h2>⚠️ Schedule Conflict Alert!</h2>\n<p>Tera naya event <b>{{ $('Google Calendar Trigger').item.json.summary }}</b> conflict kar raha hai!</p>\n<p><b>Naya Event Time:</b> {{ $('Google Calendar Trigger').item.json.start.dateTime }}</p>\n<h3>Conflicting Events:</h3>\n{{ $('Get many events').all().map(e => `<p>📅 <b>${e.json.summary}</b> - ${e.json.start.dateTime}</p>`).join('') }}\n<p>Please reschedule karo! 🙏</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "72332023-67e6-45f4-adaf-7df79a8e1a7b",
+      "name": "Send a message1",
+      "webhookId": "833f776c-2c67-4dea-96d5-43e016e1503e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rt8D00mnK3Zvhm7y",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Calendar Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "9ff96cb9-6d4e-4818-8913-de5510df1ba2",
+  "meta": {
+    "instanceId": "f5711683970fad02dee589a0a84ef432f4bd6f4e245fd02046a318af37beb174"
+  },
+  "id": "E3ub2jgiz8EzyING",
+  "tags": []
+}

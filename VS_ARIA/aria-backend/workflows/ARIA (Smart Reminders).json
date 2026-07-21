@@ -1,0 +1,156 @@
+{
+  "name": "ARIA (Smart Reminders)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtMinute": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -784,
+        128
+      ],
+      "id": "01fe14cc-5a7a-4328-8045-9329fc8cfc62",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "chinmayeeyawalkar.10@gmail.com",
+          "mode": "list",
+          "cachedResultName": "chinmayeeyawalkar.10@gmail.com"
+        },
+        "timeMin": "={{ $now.minus({ hours: 6 }) }}",
+        "timeMax": "={{ $now.plus({ hours: 24 }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        -576,
+        128
+      ],
+      "id": "45828d7a-7d82-42a3-9620-34205f22e2ea",
+      "name": "Get many events1",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "0T1zRa64YKNLuIz1",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "006c0cb8-f77d-439f-b65e-6341a752020b",
+              "leftValue": "={{ $input.all().length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -368,
+        128
+      ],
+      "id": "c50c6149-6431-4b56-8032-1293d5ae1993",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "sendTo": "chinmayeeyawalkar.10@gmail.com",
+        "subject": "⏰ ARIA: Upcoming Meeting Reminder!",
+        "message": "=<h2>⏰ Meeting Reminder!</h2>\n<p>Teri aane wali meetings hain agle 30 minute mein:</p>\n{{ $('Get many events1').all().map(e => `\n<div style=\"background:#f0f0f0;padding:10px;margin:10px 0;border-radius:5px;\">\n<p>📅 <b>${e.json.summary || e.json.title || 'Upcoming Event'}</b></p>\n<p>🕐 Time: ${new Date(e.json.start?.dateTime || e.json.start?.date).toLocaleString('hi-IN', {timeZone: 'Asia/Calcutta'})}</p>\n</div>`).join('') }}\n<p>Ready ho jao! 💪</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c91184c7-59cc-4064-9e02-a7e7977eb2bb",
+      "name": "Send a message2",
+      "webhookId": "833f776c-2c67-4dea-96d5-43e016e1503e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rt8D00mnK3Zvhm7y",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many events1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "6f07c153-deb5-40d8-8c24-f8627c77d9dd",
+  "meta": {
+    "instanceId": "f5711683970fad02dee589a0a84ef432f4bd6f4e245fd02046a318af37beb174"
+  },
+  "id": "ZkfXKDxQPoZUkV0z",
+  "tags": []
+}
